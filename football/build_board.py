@@ -53,6 +53,11 @@ def main():
     for m in data["matches"]:
         m["home"], m["away"] = ko(m["home"]), ko(m["away"])
 
+    bp = os.path.join(HERE, "brand.json")
+    if os.path.exists(bp):
+        data["brand"] = {k: v for k, v in json.load(open(bp, encoding="utf-8")).items()
+                         if not k.startswith("_")}
+
     tpl = open(os.path.join(HERE, "board", "template.html"), encoding="utf-8").read()
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     # </script> 가 JSON 안에 들어가 템플릿을 깨뜨리는 일을 막는다

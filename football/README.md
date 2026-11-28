@@ -12,18 +12,42 @@
 ## 한 번에 실행
 
 ```bash
-python3 run.py            # 수집 → 보드 → 대본 → 음성, 전부
-python3 run.py --no-tts   # 음성 빼고
-python3 run.py --top 2    # 경기 2개만
+python3 run.py              # 전부
+python3 run.py --no-tts     # 음성 빼고
+python3 run.py --no-shorts  # Shorts 빼고
+python3 run.py --top 2      # 경기 2개만
 ```
 
 결과물은 전부 `dist/` 안에 날짜별로 쌓입니다.
 
+### 본편 (가로 16:9)
+
 | 파일 | 쓰임 |
 |---|---|
-| `dist/board-날짜.html` | 녹화용 그래픽 보드. 브라우저로 열고 전체화면으로 화면 녹화 |
-| `dist/script-날짜.md` | 내레이션 대본 초안 |
-| `dist/audio-날짜/*.mp3` | 슬라이드별 내레이션 음성 (파일 1개 = 슬라이드 1개) |
+| `dist/board-날짜.html` | 녹화용 그래픽 보드 (경기당 7장 + 인트로·아웃트로) |
+| `dist/script-날짜.md` | 본편 내레이션 대본 초안 |
+| `dist/audio-날짜/*.mp3` | 슬라이드별 음성 (파일 1개 = 슬라이드 1개) |
+
+### Shorts (세로 9:16)
+
+| 파일 | 쓰임 |
+|---|---|
+| `dist/shorts-날짜-N.html` | 경기 N의 세로 보드 (5장, 약 40초) |
+| `dist/shorts-script-날짜-N.md` | Shorts N 대본 |
+| `dist/audio-날짜-shortsN/*.mp3` | Shorts N 음성 |
+
+Shorts는 본편과 같은 데이터를 쓰므로 추가 작업이 거의 없습니다.
+유입용으로 Shorts를 먼저 올리고 본편으로 보내는 흐름을 권합니다.
+
+## 본편 슬라이드 구성 (경기당 7장)
+
+1. **스코어보드** — 실제 스코어 vs 기대득점
+2. **xG 흐름** — 누적 기대득점 그래프 + 득점 시점
+3. **슈팅 맵** — 슈팅 위치, 원 크기 = 기대득점
+4. **경기 흐름** — 분당 공격 주도권
+5. **핵심 지표** — 점유율·xG·슈팅·결정적 기회 비교
+6. **전술 배치** — 선발 평균 위치 + 좌·중·우 공격 비중
+7. **평점** — 경기 상위 6명
 
 ## 보드 조작법
 
@@ -66,10 +90,12 @@ curl -s https://api.typecast.ai/v1/voices
 
 | 파일 | 언제 고치나 |
 |---|---|
+| `brand.json` | **채널 이름·핸들·강조색·인트로 문구.** 여기만 고치면 보드 전체에 반영됩니다 |
 | `names.json` | 선수 이름이 영어로 읽힐 때. 한글 표기를 채워 넣으세요 |
 | `build_board.py` 의 `KO` | 팀 이름이 영어로 나올 때 |
 | `fetch.py` 의 `BIG` | 빅클럽 목록을 바꾸고 싶을 때 |
-| `board/template.html` | 그래픽 디자인·색상·슬라이드 구성 |
+| `board/template.html` | 본편(가로) 그래픽 디자인·슬라이드 구성 |
+| `board/shorts.html` | Shorts(세로) 그래픽 디자인 |
 
 ## 데이터 출처
 
@@ -79,6 +105,9 @@ curl -s https://api.typecast.ai/v1/voices
 
 > 참고: Understat은 2026년 11월 현재 서비스가 중단돼 있고,
 > FBref는 자동 수집을 차단합니다. 그래서 FotMob 하나만 씁니다.
+
+> 상대전적(h2h)은 FotMob이 주는 숫자의 순서를 확인할 수 없어 **대본에서 뺐습니다.**
+> 틀린 전적이 영상에 나가는 것보다 없는 편이 낫습니다.
 
 ## 색상에 대해
 

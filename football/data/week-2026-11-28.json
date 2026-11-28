@@ -1,5 +1,5 @@
 {
- "collected": "2026-11-28 05:29:39.794545",
+ "collected": "2026-11-28 07:28:14.015029",
  "matches": [
   {
    "id": 5795523,
@@ -1277,129 +1277,344 @@
    "lineup": {
     "homeTeam": {
      "formation": "4-2-3-1",
+     "coach": null,
      "starters": [
       {
        "name": "Lukás Hornícek",
+       "last": "Hornícek",
+       "no": "21",
        "rating": 6.2,
-       "pos": null
+       "dist": 6076,
+       "speed": 17.200000762939453,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.1
       },
       {
        "name": "Amar Dedić",
+       "last": "Dedić",
+       "no": "37",
        "rating": 6.1,
-       "pos": null
+       "dist": 5347,
+       "speed": 31.399999618530273,
+       "captain": false,
+       "px": 0.125,
+       "py": 0.292
       },
       {
        "name": "Malick Thiaw",
+       "last": "Thiaw",
+       "no": "12",
        "rating": 8,
-       "pos": null
+       "dist": 11018,
+       "speed": 28.100000381469727,
+       "captain": false,
+       "px": 0.375,
+       "py": 0.292
       },
       {
        "name": "Daniel Burn",
+       "last": "Burn",
+       "no": "33",
        "rating": 7,
-       "pos": null
+       "dist": 11179,
+       "speed": 30,
+       "captain": true,
+       "px": 0.625,
+       "py": 0.292
       },
       {
        "name": "Lewis Hall",
+       "last": "Hall",
+       "no": "3",
        "rating": 4.8,
-       "pos": null
+       "dist": 10155,
+       "speed": 32.20000076293945,
+       "captain": false,
+       "px": 0.875,
+       "py": 0.292
       },
       {
        "name": "Sean Steur",
+       "last": "Steur",
+       "no": "14",
        "rating": 6.2,
-       "pos": null
+       "dist": 6340,
+       "speed": 30.100000381469727,
+       "captain": false,
+       "px": 0.3,
+       "py": 0.485
       },
       {
        "name": "Lewis Miley",
+       "last": "Miley",
+       "no": "67",
        "rating": 7,
-       "pos": null
+       "dist": 12452,
+       "speed": 31.799999237060547,
+       "captain": false,
+       "px": 0.7,
+       "py": 0.485
       },
       {
        "name": "Jacob Murphy",
+       "last": "Murphy",
+       "no": "23",
        "rating": 6.3,
-       "pos": null
+       "dist": 5777,
+       "speed": 33.29999923706055,
+       "captain": false,
+       "px": 0.162,
+       "py": 0.678
       },
       {
        "name": "Joseph Willock",
+       "last": "Willock",
+       "no": "28",
        "rating": 8,
-       "pos": null
+       "dist": 9427,
+       "speed": 32.900001525878906,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.678
       },
       {
        "name": "Harvey Barnes",
+       "last": "Barnes",
+       "no": "11",
        "rating": 8,
-       "pos": null
+       "dist": 11754,
+       "speed": 29.299999237060547,
+       "captain": false,
+       "px": 0.837,
+       "py": 0.678
       },
       {
        "name": "William Osula",
+       "last": "Osula",
+       "no": "10",
        "rating": 7.4,
-       "pos": null
+       "dist": 10939,
+       "speed": 34,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.87
       }
      ]
     },
     "awayTeam": {
      "formation": "4-2-3-1",
+     "coach": null,
      "starters": [
       {
        "name": "David Raya",
+       "last": "Raya",
+       "no": "1",
        "rating": 5.9,
-       "pos": null
+       "dist": 4742,
+       "speed": 22.5,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.1
       },
       {
        "name": "Jurriën Timber",
+       "last": "Timber",
+       "no": "12",
        "rating": 6.7,
-       "pos": null
+       "dist": 11038,
+       "speed": 28.700000762939453,
+       "captain": false,
+       "px": 0.125,
+       "py": 0.292
       },
       {
        "name": "Ezri Konsa",
+       "last": "Konsa",
+       "no": "15",
        "rating": 6.7,
-       "pos": null
+       "dist": 10269,
+       "speed": 30.799999237060547,
+       "captain": false,
+       "px": 0.375,
+       "py": 0.292
       },
       {
        "name": "Gabriel",
+       "last": "Gabriel",
+       "no": "6",
        "rating": 6.5,
-       "pos": null
+       "dist": 10881,
+       "speed": 30.399999618530273,
+       "captain": false,
+       "px": 0.625,
+       "py": 0.292
       },
       {
        "name": "Riccardo Calafiori",
+       "last": "Calafiori",
+       "no": "33",
        "rating": 6.8,
-       "pos": null
+       "dist": 11915,
+       "speed": 29,
+       "captain": false,
+       "px": 0.875,
+       "py": 0.292
       },
       {
        "name": "Declan Rice",
+       "last": "Rice",
+       "no": "41",
        "rating": 7,
-       "pos": null
+       "dist": 11218,
+       "speed": 30.5,
+       "captain": false,
+       "px": 0.3,
+       "py": 0.485
       },
       {
        "name": "Bruno Guimarães",
+       "last": "Guimarães",
+       "no": "39",
        "rating": 6.3,
-       "pos": null
+       "dist": 8898,
+       "speed": 28,
+       "captain": false,
+       "px": 0.7,
+       "py": 0.485
       },
       {
        "name": "Noni Madueke",
+       "last": "Madueke",
+       "no": "20",
        "rating": 8.7,
-       "pos": null
+       "dist": 10749,
+       "speed": 33.599998474121094,
+       "captain": false,
+       "px": 0.162,
+       "py": 0.678
       },
       {
        "name": "Martin Ødegaard",
+       "last": "Ødegaard",
+       "no": "8",
        "rating": 6.9,
-       "pos": null
+       "dist": 11905,
+       "speed": 29.700000762939453,
+       "captain": true,
+       "px": 0.5,
+       "py": 0.678
       },
       {
        "name": "Eberechi Eze",
+       "last": "Eze",
+       "no": "10",
        "rating": 8.1,
-       "pos": null
+       "dist": 7264,
+       "speed": 29.399999618530273,
+       "captain": false,
+       "px": 0.837,
+       "py": 0.678
       },
       {
        "name": "Kai Havertz",
+       "last": "Havertz",
+       "no": "29",
        "rating": 7.4,
-       "pos": null
+       "dist": 11395,
+       "speed": 29.200000762939453,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.87
       }
      ]
     }
    },
+   "h2h": [
+    7,
+    3,
+    25
+   ],
    "hg": 2,
    "ag": 2,
    "date": "2026-11-21",
-   "leagueKo": "프리미어리그"
+   "leagueKo": "프리미어리그",
+   "table": [
+    {
+     "id": 9825,
+     "name": "Arsenal",
+     "idx": 1,
+     "played": 11,
+     "wins": 9,
+     "draws": 1,
+     "losses": 1,
+     "pts": 28,
+     "goalConDiff": 10,
+     "scoresStr": "17-7"
+    },
+    {
+     "id": 10261,
+     "name": "Newcastle United",
+     "idx": 13,
+     "played": 11,
+     "wins": 3,
+     "draws": 4,
+     "losses": 4,
+     "pts": 13,
+     "goalConDiff": -3,
+     "scoresStr": "15-18"
+    }
+   ],
+   "tableTop": [
+    {
+     "id": 9825,
+     "name": "Arsenal",
+     "idx": 1,
+     "played": 11,
+     "wins": 9,
+     "draws": 1,
+     "losses": 1,
+     "pts": 28,
+     "goalConDiff": 10,
+     "scoresStr": "17-7"
+    },
+    {
+     "id": 10204,
+     "name": "Brighton & Hove Albion",
+     "idx": 2,
+     "played": 11,
+     "wins": 7,
+     "draws": 1,
+     "losses": 3,
+     "pts": 22,
+     "goalConDiff": 17,
+     "scoresStr": "26-9"
+    },
+    {
+     "id": 8456,
+     "name": "Manchester City",
+     "idx": 3,
+     "played": 11,
+     "wins": 7,
+     "draws": 1,
+     "losses": 3,
+     "pts": 22,
+     "goalConDiff": 8,
+     "scoresStr": "22-14"
+    },
+    {
+     "id": 8650,
+     "name": "Liverpool",
+     "idx": 4,
+     "played": 11,
+     "wins": 6,
+     "draws": 3,
+     "losses": 2,
+     "pts": 21,
+     "goalConDiff": 8,
+     "scoresStr": "18-10"
+    }
+   ]
   },
   {
    "id": 5795521,
@@ -2837,129 +3052,344 @@
    "lineup": {
     "homeTeam": {
      "formation": "4-2-3-1",
+     "coach": null,
      "starters": [
       {
        "name": "Alisson Becker",
+       "last": "Becker",
+       "no": "1",
        "rating": 7.8,
-       "pos": null
+       "dist": 5570,
+       "speed": 20.700000762939453,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.1
       },
       {
        "name": "Ronald Araujo",
+       "last": "Araujo",
+       "no": "33",
        "rating": 7.6,
-       "pos": null
+       "dist": 9232,
+       "speed": 30.100000381469727,
+       "captain": false,
+       "px": 0.125,
+       "py": 0.292
       },
       {
        "name": "Jérémy Jacquet",
+       "last": "Jacquet",
+       "no": "5",
        "rating": 7.3,
-       "pos": null
+       "dist": 9766,
+       "speed": 32.29999923706055,
+       "captain": false,
+       "px": 0.375,
+       "py": 0.292
       },
       {
        "name": "Virgil van Dijk",
+       "last": "van Dijk",
+       "no": "4",
        "rating": 7.9,
-       "pos": null
+       "dist": 8875,
+       "speed": 29.5,
+       "captain": true,
+       "px": 0.625,
+       "py": 0.292
       },
       {
        "name": "Miloš Kerkez",
+       "last": "Kerkez",
+       "no": "6",
        "rating": 7.8,
-       "pos": null
+       "dist": 10894,
+       "speed": 32.20000076293945,
+       "captain": false,
+       "px": 0.875,
+       "py": 0.292
       },
       {
        "name": "Alexis Mac Allister",
+       "last": "Mac Allister",
+       "no": "10",
        "rating": 8,
-       "pos": null
+       "dist": 8849,
+       "speed": 30.5,
+       "captain": false,
+       "px": 0.3,
+       "py": 0.485
       },
       {
        "name": "Dominik Szoboszlai",
+       "last": "Szoboszlai",
+       "no": "8",
        "rating": 8.9,
-       "pos": null
+       "dist": 11277,
+       "speed": 33.29999923706055,
+       "captain": false,
+       "px": 0.7,
+       "py": 0.485
       },
       {
        "name": "Bradley Barcola",
+       "last": "Barcola",
+       "no": "29",
        "rating": 7.9,
-       "pos": null
+       "dist": 8022,
+       "speed": 34.900001525878906,
+       "captain": false,
+       "px": 0.162,
+       "py": 0.678
       },
       {
        "name": "Florian Wirtz",
+       "last": "Wirtz",
+       "no": "7",
        "rating": 9.4,
-       "pos": null
+       "dist": 12438,
+       "speed": 33.29999923706055,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.678
       },
       {
        "name": "Rio Ngumoha",
+       "last": "Ngumoha",
+       "no": "73",
        "rating": 9.1,
-       "pos": null
+       "dist": 7844,
+       "speed": 34.29999923706055,
+       "captain": false,
+       "px": 0.837,
+       "py": 0.678
       },
       {
        "name": "Alexander Isak",
+       "last": "Isak",
+       "no": "9",
        "rating": 7.7,
-       "pos": null
+       "dist": 8916,
+       "speed": 31,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.87
       }
      ]
     },
     "awayTeam": {
      "formation": "3-4-2-1",
+     "coach": null,
      "starters": [
       {
        "name": "Senne Lammens",
+       "last": "Lammens",
+       "no": "1",
        "rating": 6.7,
-       "pos": null
+       "dist": 5614,
+       "speed": 21,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.1
       },
       {
        "name": "Leny Yoro",
+       "last": "Yoro",
+       "no": "15",
        "rating": null,
-       "pos": null
+       "dist": 810,
+       "speed": 30.299999237060547,
+       "captain": false,
+       "px": 0.21,
+       "py": 0.292
       },
       {
        "name": "Matthijs de Ligt",
+       "last": "de Ligt",
+       "no": "4",
        "rating": 5.1,
-       "pos": null
+       "dist": 9648,
+       "speed": 31.799999237060547,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.292
       },
       {
        "name": "Lisandro Martínez",
+       "last": "Martínez",
+       "no": "6",
        "rating": 4.6,
-       "pos": null
+       "dist": 9864,
+       "speed": 27.5,
+       "captain": false,
+       "px": 0.79,
+       "py": 0.292
       },
       {
        "name": "Diogo Dalot",
+       "last": "Dalot",
+       "no": "2",
        "rating": 5.3,
-       "pos": null
+       "dist": 9988,
+       "speed": 32.79999923706055,
+       "captain": false,
+       "px": 0.125,
+       "py": 0.485
       },
       {
        "name": "Youri Tielemans",
+       "last": "Tielemans",
+       "no": "18",
        "rating": 6.9,
-       "pos": null
+       "dist": 8467,
+       "speed": 30.299999237060547,
+       "captain": false,
+       "px": 0.375,
+       "py": 0.485
       },
       {
        "name": "Kobbie Mainoo",
+       "last": "Mainoo",
+       "no": "37",
        "rating": 6.5,
-       "pos": null
+       "dist": 10438,
+       "speed": 31.5,
+       "captain": false,
+       "px": 0.625,
+       "py": 0.485
       },
       {
        "name": "Patrick Dorgu",
+       "last": "Dorgu",
+       "no": "13",
        "rating": 6.6,
-       "pos": null
+       "dist": 7982,
+       "speed": 32,
+       "captain": false,
+       "px": 0.875,
+       "py": 0.485
       },
       {
        "name": "Bryan Mbeumo",
+       "last": "Mbeumo",
+       "no": "19",
        "rating": 6,
-       "pos": null
+       "dist": 2405,
+       "speed": 32.400001525878906,
+       "captain": false,
+       "px": 0.3,
+       "py": 0.678
       },
       {
        "name": "Bruno Fernandes",
+       "last": "Fernandes",
+       "no": "8",
        "rating": 8,
-       "pos": null
+       "dist": 10953,
+       "speed": 32.29999923706055,
+       "captain": true,
+       "px": 0.7,
+       "py": 0.678
       },
       {
        "name": "Matheus Cunha",
+       "last": "Cunha",
+       "no": "10",
        "rating": 6,
-       "pos": null
+       "dist": 5335,
+       "speed": 28.899999618530273,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.87
       }
      ]
     }
    },
+   "h2h": [
+    14,
+    11,
+    18
+   ],
    "hg": 4,
    "ag": 0,
    "date": "2026-11-22",
-   "leagueKo": "프리미어리그"
+   "leagueKo": "프리미어리그",
+   "table": [
+    {
+     "id": 8650,
+     "name": "Liverpool",
+     "idx": 4,
+     "played": 11,
+     "wins": 6,
+     "draws": 3,
+     "losses": 2,
+     "pts": 21,
+     "goalConDiff": 8,
+     "scoresStr": "18-10"
+    },
+    {
+     "id": 10260,
+     "name": "Manchester United",
+     "idx": 19,
+     "played": 11,
+     "wins": 1,
+     "draws": 5,
+     "losses": 5,
+     "pts": 8,
+     "goalConDiff": -9,
+     "scoresStr": "14-23"
+    }
+   ],
+   "tableTop": [
+    {
+     "id": 9825,
+     "name": "Arsenal",
+     "idx": 1,
+     "played": 11,
+     "wins": 9,
+     "draws": 1,
+     "losses": 1,
+     "pts": 28,
+     "goalConDiff": 10,
+     "scoresStr": "17-7"
+    },
+    {
+     "id": 10204,
+     "name": "Brighton & Hove Albion",
+     "idx": 2,
+     "played": 11,
+     "wins": 7,
+     "draws": 1,
+     "losses": 3,
+     "pts": 22,
+     "goalConDiff": 17,
+     "scoresStr": "26-9"
+    },
+    {
+     "id": 8456,
+     "name": "Manchester City",
+     "idx": 3,
+     "played": 11,
+     "wins": 7,
+     "draws": 1,
+     "losses": 3,
+     "pts": 22,
+     "goalConDiff": 8,
+     "scoresStr": "22-14"
+    },
+    {
+     "id": 8650,
+     "name": "Liverpool",
+     "idx": 4,
+     "played": 11,
+     "wins": 6,
+     "draws": 3,
+     "losses": 2,
+     "pts": 21,
+     "goalConDiff": 8,
+     "scoresStr": "18-10"
+    }
+   ]
   },
   {
    "id": 5749751,
@@ -4329,129 +4759,344 @@
    "lineup": {
     "homeTeam": {
      "formation": "4-2-3-1",
+     "coach": null,
      "starters": [
       {
        "name": "Marco Sportiello",
+       "last": "Sportiello",
+       "no": "57",
        "rating": 6,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.1
       },
       {
        "name": "Raoul Bellanova",
+       "last": "Bellanova",
+       "no": "16",
        "rating": 6.1,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.125,
+       "py": 0.292
       },
       {
        "name": "Giorgio Scalvini",
+       "last": "Scalvini",
+       "no": "42",
        "rating": 6.7,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.375,
+       "py": 0.292
       },
       {
        "name": "Sead Kolašinac",
+       "last": "Kolašinac",
+       "no": "23",
        "rating": 6.3,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.625,
+       "py": 0.292
       },
       {
        "name": "Davide Zappacosta",
+       "last": "Zappacosta",
+       "no": "77",
        "rating": 5.3,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.875,
+       "py": 0.292
       },
       {
        "name": "Franck Kessié",
+       "last": "Kessié",
+       "no": "19",
        "rating": 8.3,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.3,
+       "py": 0.485
       },
       {
        "name": "Éderson",
+       "last": "Éderson",
+       "no": "13",
        "rating": 6.8,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": true,
+       "px": 0.7,
+       "py": 0.485
       },
       {
        "name": "Eljif Elmas",
+       "last": "Elmas",
+       "no": "99",
        "rating": 8,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.162,
+       "py": 0.678
       },
       {
        "name": "Charles De Ketelaere",
+       "last": "De Ketelaere",
+       "no": "17",
        "rating": 9.2,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.678
       },
       {
        "name": "Nicola Zalewski",
+       "last": "Zalewski",
+       "no": "59",
        "rating": 8.8,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.837,
+       "py": 0.678
       },
       {
        "name": "Nikola Krstović",
+       "last": "Krstović",
+       "no": "90",
        "rating": 6.6,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.87
       }
      ]
     },
     "awayTeam": {
      "formation": "3-5-2",
+     "coach": null,
      "starters": [
       {
        "name": "Josep Martínez",
+       "last": "Martínez",
+       "no": "1",
        "rating": 6.9,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.1
       },
       {
        "name": "Benjamin Pavard",
+       "last": "Pavard",
+       "no": "28",
        "rating": 6.2,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.21,
+       "py": 0.357
       },
       {
        "name": "Alessandro Bastoni",
+       "last": "Bastoni",
+       "no": "95",
        "rating": 5.4,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.357
       },
       {
        "name": "Carlos Augusto",
+       "last": "Augusto",
+       "no": "30",
        "rating": 6.2,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.79,
+       "py": 0.357
       },
       {
        "name": "Djed Spence",
+       "last": "Spence",
+       "no": "99",
        "rating": 7.5,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.11,
+       "py": 0.613
       },
       {
        "name": "Nicolò Barella",
+       "last": "Barella",
+       "no": "23",
        "rating": 6.6,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": true,
+       "px": 0.305,
+       "py": 0.613
       },
       {
        "name": "Hakan Çalhanoğlu",
+       "last": "Çalhanoğlu",
+       "no": "20",
        "rating": 6.5,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.5,
+       "py": 0.613
       },
       {
        "name": "Henrikh Mkhitaryan",
+       "last": "Mkhitaryan",
+       "no": "22",
        "rating": 6.7,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.695,
+       "py": 0.613
       },
       {
        "name": "Federico Dimarco",
+       "last": "Dimarco",
+       "no": "32",
        "rating": 7.8,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.89,
+       "py": 0.613
       },
       {
        "name": "Francesco Pio Esposito",
+       "last": "Esposito",
+       "no": "94",
        "rating": 9.6,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.3,
+       "py": 0.87
       },
       {
        "name": "Marcus Thuram",
+       "last": "Thuram",
+       "no": "9",
        "rating": 7.8,
-       "pos": null
+       "dist": null,
+       "speed": null,
+       "captain": false,
+       "px": 0.7,
+       "py": 0.87
       }
      ]
     }
    },
+   "h2h": [
+    5,
+    11,
+    16
+   ],
    "hg": 4,
    "ag": 4,
    "date": "2026-11-22",
-   "leagueKo": "세리에A"
+   "leagueKo": "세리에A",
+   "table": [
+    {
+     "id": 8636,
+     "name": "Inter",
+     "idx": 3,
+     "played": 12,
+     "wins": 9,
+     "draws": 2,
+     "losses": 1,
+     "pts": 29,
+     "goalConDiff": 15,
+     "scoresStr": "32-17"
+    },
+    {
+     "id": 8524,
+     "name": "Atalanta",
+     "idx": 12,
+     "played": 12,
+     "wins": 4,
+     "draws": 3,
+     "losses": 5,
+     "pts": 15,
+     "goalConDiff": -3,
+     "scoresStr": "21-24"
+    }
+   ],
+   "tableTop": [
+    {
+     "id": 8543,
+     "name": "Lazio",
+     "idx": 1,
+     "played": 12,
+     "wins": 10,
+     "draws": 2,
+     "losses": 0,
+     "pts": 32,
+     "goalConDiff": 19,
+     "scoresStr": "28-9"
+    },
+    {
+     "id": 8686,
+     "name": "Roma",
+     "idx": 2,
+     "played": 12,
+     "wins": 9,
+     "draws": 3,
+     "losses": 0,
+     "pts": 30,
+     "goalConDiff": 25,
+     "scoresStr": "36-11"
+    },
+    {
+     "id": 8636,
+     "name": "Inter",
+     "idx": 3,
+     "played": 12,
+     "wins": 9,
+     "draws": 2,
+     "losses": 1,
+     "pts": 29,
+     "goalConDiff": 15,
+     "scoresStr": "32-17"
+    },
+    {
+     "id": 8564,
+     "name": "Milan",
+     "idx": 4,
+     "played": 12,
+     "wins": 8,
+     "draws": 3,
+     "losses": 1,
+     "pts": 27,
+     "goalConDiff": 14,
+     "scoresStr": "28-14"
+    }
+   ]
   }
  ]
 }

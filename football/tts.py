@@ -85,8 +85,13 @@ def main():
     speak = [b for b in blocks if b[1]]
     print(f"대본 {src}\n블록 {len(speak)}개\n")
 
-    stamp = re.search(r"script-([\d-]+)", os.path.basename(src))
-    out_dir = os.path.join(HERE, "dist", f"audio-{stamp.group(1) if stamp else 'latest'}")
+    base = os.path.basename(src)
+    m_s = re.match(r"shorts-script-([\d-]+)-(\d+)\.md", base)
+    if m_s:
+        out_dir = os.path.join(HERE, "dist", f"audio-{m_s.group(1)}-shorts{m_s.group(2)}")
+    else:
+        stamp = re.search(r"script-([\d-]+)", base)
+        out_dir = os.path.join(HERE, "dist", f"audio-{stamp.group(1) if stamp else 'latest'}")
 
     if a.dry:
         for t, x in blocks:

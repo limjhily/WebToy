@@ -55,7 +55,7 @@ def collect(days):
                     continue
                 h, a = m.get("home", {}), m.get("away", {})
                 out.append({
-                    "id": m["id"], "league": LEAGUES[lid], "date": str(d),
+                    "id": m["id"], "league": LEAGUES[lid], "leagueId": lid, "date": str(d),
                     "home": h.get("name"), "away": a.get("name"),
                     "homeId": h.get("id"), "awayId": a.get("id"),
                     "hg": h.get("score"), "ag": a.get("score"),
@@ -122,11 +122,12 @@ def details(mid):
         "shots": shots,
         "stats": stats,
         "lineup": _lineup(c.get("lineup")),
+        "h2h": ((c.get("h2h") or {}).get("summary")),
     }
 
 
 def _lineup(lu):
-    """선발 11명 이름·평점·포지션만 추린다."""
+    """선발 11명: 이름·평점·등번호·피치 위 평균 위치·활동량."""
     if not isinstance(lu, dict):
         return None
     out = {}
@@ -136,14 +137,50 @@ def _lineup(lu):
         for grp in t.get("starters", []) or []:
             items = grp if isinstance(grp, list) else [grp]
             for p in items:
-                if isinstance(p, dict):
-                    players.append({
-                        "name": (p.get("name") or {}).get("fullName") if isinstance(p.get("name"), dict) else p.get("name"),
-                        "rating": ((p.get("performance") or {}).get("rating")),
-                        "pos": p.get("positionStringShort") or p.get("role"),
-                    })
-        out[side] = {"formation": t.get("formation"), "starters": players}
+                if not isinstance(p, dict):
+                    continue
+                perf = p.get("performance") or {}
+                vl = p.get("verticalLayout") or {}
+                players.append({
+                    "name": p.get("name"),
+                    "last": p.get("lastName") or p.get("name"),
+                    "no": p.get("shirtNumber"),
+                    "rating": perf.get("rating"),
+                    "dist": perf.get("totalDistanceCovered"),
+                    "speed": perf.get("topSpeed"),
+                    "captain": bool(p.get("isCaptain")),
+                    # 피치 위 평균 위치 (0~1). x=가로, y=세로(0이 자기 골문 쪽)
+                    "px": vl.get("x"), "py": vl.get("y"),
+                })
+        out[side] = {
+            "formation": t.get("formation"),
+            "coach": ((t.get("coach") or [{}])[0] or {}).get("name")
+                     if isinstance(t.get("coach"), list) else None,
+            "starters": players,
+        }
     return out
+
+
+_TABLE_CACHE = {}
+
+
+def league_table(league_id):
+    """리그 순위표를 가져온다 (리그당 한 번만)."""
+    if league_id in _TABLE_CACHE:
+        return _TABLE_CACHE[league_id]
+    rows = []
+    try:
+        d = get(f"{BASE}/leagues?id={league_id}&tab=table")
+        tb = (d.get("table") or [{}])[0].get("data", {}).get("table", {})
+        src = tb.get("all") if isinstance(tb, dict) else None
+        for r in src or []:
+            rows.append({k: r.get(k) for k in
+                         ("id", "name", "idx", "played", "wins", "draws",
+                          "losses", "pts", "goalConDiff", "scoresStr")})
+    except Exception as e:
+        print(f"  ! 순위표 {league_id} 실패: {e}", file=sys.stderr)
+    _TABLE_CACHE[league_id] = rows
+    return rows
 
 
 def main():
@@ -168,6 +205,9 @@ def main():
         d = details(g["id"])
         d["hg"], d["ag"], d["date"] = g["hg"], g["ag"], g["date"]
         d["leagueKo"] = g["league"]
+        tbl = league_table(g["leagueId"])
+        d["table"] = [r for r in tbl if r["id"] in (d["homeId"], d["awayId"])]
+        d["tableTop"] = tbl[:4]
         full.append(d)
         print(f"      · {g['home']}–{g['away']}: 슈팅 {len(d['shots'])}개, 이벤트 {len(d['events'])}개")
         time.sleep(0.5)
