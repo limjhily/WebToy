@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """수집한 주간 데이터를 녹화용 그래픽 보드(단일 HTML)로 굽는다.
 
-사용법:  python3 build_board.py [data/week-....json]
-결과:    dist/board-<날짜>.html   (혼자 열리는 파일, 외부 의존 없음)
+사용법:  python3 build_board.py [data/week-....json] [--lang ko|en|es]
+         python3 build_board.py --lang all       (언어별로 전부)
+결과:    dist/board-<날짜>-<언어>.html  (혼자 열리는 파일, 외부 의존 없음)
 """
-import glob, json, os, re, sys
+import argparse, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -34,46 +35,87 @@ KO = {
 }
 
 
+def load_lang(code):
+    """lang/<code>.json 을 읽는다."""
+    p = os.path.join(HERE, "lang", f"{code}.json")
+    if not os.path.exists(p):
+        sys.exit(f"언어 파일이 없습니다: {p}")
+    return json.load(open(p, encoding="utf-8"))
+
+
+def available_langs():
+    return sorted(os.path.splitext(os.path.basename(p))[0]
+                  for p in glob.glob(os.path.join(HERE, "lang", "*.json")))
+
+
+def team_name(name, lang):
+    """한국어일 때만 한글 표기로 바꾼다. 다른 언어는 원문(영문) 그대로."""
+    if lang.get("_lang") == "ko":
+        return KO.get(name, name)
+    return (lang.get("teams") or {}).get(name, name)
+
+
 def ko(name):
     return KO.get(name, name)
 
 
+def build_one(data_raw, lang, src, brand):
+    data = json.loads(json.dumps(data_raw))          # 언어별로 원본을 건드리지 않는다
+    lg = lang.get("leagues") or {}
+    for m in data["matches"]:
+        m["home"] = team_name(m["home"], lang)
+        m["away"] = team_name(m["away"], lang)
+        m["leagueKo"] = lg.get(m.get("league"), m.get("leagueKo") or m.get("league"))
+    b = dict(brand)
+    for k in ("channel", "handle", "intro_title", "outro_title", "credit"):
+        v = brand.get(f"{k}_{lang['_lang']}")
+        if v:
+            b[k] = v
+    data["brand"] = b
+    data["i18n"] = {"ui": lang["ui"]}
+
+    tpl = open(os.path.join(HERE, "board", "template.html"), encoding="utf-8").read()
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    stamp = re.search(r"week-([\d-]+)", os.path.basename(src))
+    stamp = stamp.group(1) if stamp else "latest"
+    title = f"{brand.get('channel','Big Match Board')} · {stamp} · {lang['_name']}"
+    html = tpl.replace("__TITLE__", title).replace("__DATA__", payload)
+
+    out_dir = os.path.join(HERE, "dist")
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, f"board-{stamp}-{lang['_lang']}.html")
+    open(out, "w", encoding="utf-8").write(html)
+    return out
+
+
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else None
+    ap = argparse.ArgumentParser()
+    ap.add_argument("data", nargs="?")
+    ap.add_argument("--lang", default="ko",
+                    help="ko / en / es / all  (lang 폴더에 있는 것)")
+    a = ap.parse_args()
+
+    src = a.data
     if not src:
         files = sorted(glob.glob(os.path.join(HERE, "data", "week-*.json")))
         if not files:
             sys.exit("데이터 파일이 없습니다. 먼저 python3 fetch.py 를 실행하세요.")
         src = files[-1]
+    data_raw = json.load(open(src, encoding="utf-8"))
 
-    with open(src, encoding="utf-8") as f:
-        data = json.load(f)
-
-    # 팀 이름을 한국어로 치환
-    for m in data["matches"]:
-        m["home"], m["away"] = ko(m["home"]), ko(m["away"])
-
+    brand = {}
     bp = os.path.join(HERE, "brand.json")
     if os.path.exists(bp):
-        data["brand"] = {k: v for k, v in json.load(open(bp, encoding="utf-8")).items()
-                         if not k.startswith("_")}
+        brand = {k: v for k, v in json.load(open(bp, encoding="utf-8")).items()
+                 if not k.startswith("_")}
 
-    tpl = open(os.path.join(HERE, "board", "template.html"), encoding="utf-8").read()
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    # </script> 가 JSON 안에 들어가 템플릿을 깨뜨리는 일을 막는다
-    payload = payload.replace("</", "<\\/")
-    html = tpl.replace("__DATA__", payload)
-
-    out_dir = os.path.join(HERE, "dist")
-    os.makedirs(out_dir, exist_ok=True)
-    stamp = re.search(r"week-([\d-]+)", os.path.basename(src))
-    out = os.path.join(out_dir, f"board-{stamp.group(1) if stamp else 'latest'}.html")
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(html)
-
+    codes = available_langs() if a.lang == "all" else [a.lang]
     print(f"데이터  {src}")
-    print(f"경기    {len(data['matches'])}개")
-    print(f"보드    {out}  ({os.path.getsize(out)//1024}KB)")
+    print(f"경기    {len(data_raw['matches'])}개")
+    for c in codes:
+        lang = load_lang(c)
+        out = build_one(data_raw, lang, src, brand)
+        print(f"  ✓ {lang['_name']:8s} {out}  ({os.path.getsize(out)//1024}KB)")
 
 
 if __name__ == "__main__":

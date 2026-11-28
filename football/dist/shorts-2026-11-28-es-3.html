@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shorts Atalanta 4-4 Inter · Español</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0A0B0D;--surface:#14161A;--line:#24282E;--line-soft:#1A1D22;
+    --text:#F5F6F7;--text-2:#929AA5;--text-3:#5C636D;
+    --home:#338ced;--away:#d28e05;--accent:#0aac23;
+    --pitch:#101317;--pitch-line:#2B3037}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#000;height:100%;overflow:hidden;
+    font-family:'Archivo','Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  #fit{position:absolute;inset:0;display:grid;place-items:center}
+  #stage{width:1080px;height:1920px;background:var(--bg);color:var(--text);
+    position:relative;transform-origin:center;overflow:hidden}
+  #stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(760px 560px at 12% -6%, rgba(255,255,255,.05), transparent 70%),
+               radial-gradient(700px 700px at 100% 108%, rgba(0,0,0,.5), transparent 60%)}
+  #grain{position:absolute;inset:0;pointer-events:none;opacity:.035;mix-blend-mode:overlay}
+
+  .slide{position:absolute;inset:0;padding:110px 72px 150px;display:none;flex-direction:column}
+  .slide.on{display:flex}
+  .slide.on .st{animation:rise .5s cubic-bezier(.16,.84,.26,1) both}
+  .slide.on .st:nth-child(2){animation-delay:.08s}
+  .slide.on .st:nth-child(3){animation-delay:.15s}
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+  .top{display:flex;align-items:center;gap:16px;padding-bottom:24px;
+       border-bottom:1px solid var(--line);
+       font-size:30px;font-weight:700;letter-spacing:.16em;color:var(--text-3);
+       text-transform:uppercase}
+  .top i{display:block;width:34px;height:5px;border-radius:3px;background:var(--accent);flex:none}
+  .grow{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+  h1{font-size:106px;font-weight:900;line-height:1.08;letter-spacing:-.035em}
+  .num{font-variant-numeric:tabular-nums}
+  .huge{font-size:238px;font-weight:900;line-height:.9;letter-spacing:-.055em}
+  .big{font-size:146px;font-weight:900;line-height:1}
+  .lab{font-size:36px;font-weight:700;color:var(--text-2);letter-spacing:.02em}
+  .team{font-size:46px;font-weight:800;line-height:1.18;letter-spacing:-.015em}
+  .note{font-size:38px;color:var(--text-2);line-height:1.45;
+        padding-top:28px;border-top:1px solid var(--line-soft)}
+  .note b{color:var(--text);font-weight:700}
+  .rule{height:2px;background:var(--line);margin:36px 0}
+  .wm{position:absolute;left:72px;bottom:72px;font-size:30px;font-weight:700;
+      color:var(--text-3);display:flex;align-items:center;gap:12px}
+  .wm i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;
+        border-bottom:14px solid var(--accent);display:block}
+  svg{display:block;overflow:visible;max-width:100%}
+  .pl{animation:pop .4s cubic-bezier(.2,.9,.3,1.4) both;
+      transform-box:fill-box;transform-origin:center}
+  @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+  #bar{position:fixed;left:0;top:0;height:4px;background:var(--accent);z-index:9;transition:width .3s}
+  #hud{position:fixed;left:14px;bottom:10px;font-size:12px;color:#474b52;font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="fit"><div id="stage"></div></div>
+<div id="hud">← → 이동 · Space 자동재생(4초) · F 전체화면</div>
+<script>
+const M = {"id":5749751,"league":"Serie A","round":"12","utcTime":"2026-11-22T19:45:00.000Z","homeId":8524,"awayId":8636,"home":"Atalanta","away":"Inter","score":null,"shots":[{"id":3000382825,"eventType":"AttemptSaved","teamId":8636,"playerName":"Hakan Çalhanoğlu","x":86.5676470584,"y":31.7125,"min":3,"expectedGoals":0.05309278890490532,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000383607,"eventType":"Miss","teamId":8636,"playerName":"Nicolò Barella","x":82.4849514568,"y":30.244,"min":4,"expectedGoals":0.06102606654167175,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000385031,"eventType":"AttemptSaved","teamId":8524,"playerName":"Nicola Zalewski","x":81.35873786479999,"y":48.905222927500006,"min":7,"expectedGoals":0.025086872279644012,"expectedGoalsOnTarget":0.01845511607825756,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000387029,"eventType":"Miss","teamId":8636,"playerName":"Francesco Pio Esposito","x":98.3421052628,"y":33.61875,"min":11,"expectedGoals":0.1275438666343689,"expectedGoalsOnTarget":0,"shotType":"Header","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000387649,"eventType":"AttemptSaved","teamId":8524,"playerName":"Nikola Krstović","x":92.5,"y":48.4147770674,"min":12,"expectedGoals":0.021823201328516006,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000388485,"eventType":"Miss","teamId":8524,"playerName":"Franck Kessié","x":82.1470873792,"y":26.942142857,"min":15,"expectedGoals":0.025636201724410057,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000389007,"eventType":"AttemptSaved","teamId":8636,"playerName":"Nicolò Barella","x":94.9649122793,"y":21.547006373000002,"min":16,"expectedGoals":0.040906134992837906,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000389039,"eventType":"Goal","teamId":8636,"playerName":"Francesco Pio Esposito","x":97.3771929818,"y":34.99125,"min":16,"expectedGoals":0.555681049823761,"expectedGoalsOnTarget":0.9647603034973145,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000393779,"eventType":"AttemptSaved","teamId":8524,"playerName":"Franck Kessié","x":84.85,"y":31.4075,"min":24,"expectedGoals":0.04608979448676109,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000396723,"eventType":"Miss","teamId":8636,"playerName":"Marcus Thuram","x":96.3157894727,"y":32.39875,"min":29,"expectedGoals":0.13679294288158417,"expectedGoalsOnTarget":0,"shotType":"Header","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000397583,"eventType":"AttemptSaved","teamId":8524,"playerName":"Nikola Krstović","x":95.35087719170001,"y":44.2810191037,"min":30,"expectedGoals":0.10495249927043915,"expectedGoalsOnTarget":0.07463278621435165,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000398165,"eventType":"AttemptSaved","teamId":8636,"playerName":"Marcus Thuram","x":96.8947368413,"y":20.145732487,"min":32,"expectedGoals":0.08985491096973419,"expectedGoalsOnTarget":0.1080559492111206,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000398187,"eventType":"AttemptSaved","teamId":8636,"playerName":"Francesco Pio Esposito","x":99.59482758659999,"y":30.316,"min":32,"expectedGoals":0.24570216238498688,"expectedGoalsOnTarget":0.3634335994720459,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000398633,"eventType":"Goal","teamId":8636,"playerName":"Francesco Pio Esposito","x":100.44827586240001,"y":32.856249999999996,"min":32,"expectedGoals":0.2873196303844452,"expectedGoalsOnTarget":0.9194901585578918,"shotType":"Header","isBlocked":false,"isOnTarget":true,"situation":"FromCorner","period":"FirstHalf"},{"id":3000399861,"eventType":"AttemptSaved","teamId":8524,"playerName":"Eljif Elmas","x":95.0614035074,"y":36.745000000000005,"min":35,"expectedGoals":0.10724905133247375,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000399897,"eventType":"Goal","teamId":8524,"playerName":"Eljif Elmas","x":96.9912280694,"y":37.05,"min":35,"expectedGoals":0.41085729002952576,"expectedGoalsOnTarget":0.7030721306800842,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000401801,"eventType":"AttemptSaved","teamId":8524,"playerName":"Davide Zappacosta","x":88.5,"y":47.714140124400004,"min":39,"expectedGoals":0.009197499603033066,"expectedGoalsOnTarget":0.11534103751182556,"shotType":"LeftFoot","isBlocked":false,"isOnTarget":true,"situation":"SetPiece","period":"FirstHalf"},{"id":3000402443,"eventType":"AttemptSaved","teamId":8636,"playerName":"Nicolò Barella","x":89.9,"y":29.883809522,"min":40,"expectedGoals":0.08148100972175598,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":3000402823,"eventType":"AttemptSaved","teamId":8636,"playerName":"Benjamin Pavard","x":94.9649122793,"y":30.05190476,"min":41,"expectedGoals":0.020293159410357475,"expectedGoalsOnTarget":0,"shotType":"Header","isBlocked":true,"isOnTarget":true,"situation":"FromCorner","period":"FirstHalf"},{"id":3000414959,"eventType":"Goal","teamId":8636,"playerName":"Francesco Pio Esposito","x":92.9,"y":35.60125,"min":52,"expectedGoals":0.6946272850036621,"expectedGoalsOnTarget":0.5229706168174744,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"FastBreak","period":"SecondHalf"},{"id":3000417323,"eventType":"AttemptSaved","teamId":8524,"playerName":"Eljif Elmas","x":97.1842105256,"y":31.7125,"min":59,"expectedGoals":0.11149290204048157,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"SecondHalf"},{"id":3000417945,"eventType":"AttemptSaved","teamId":8636,"playerName":"Federico Dimarco","x":82.03446602,"y":24.0692993678,"min":61,"expectedGoals":0.08517022430896759,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":true,"isOnTarget":true,"situation":"FreeKick","period":"SecondHalf"},{"id":3000423501,"eventType":"AttemptSaved","teamId":8524,"playerName":"Nikola Krstović","x":98.7280701752,"y":39.208809525,"min":72,"expectedGoals":0.05841805785894394,"expectedGoalsOnTarget":0.18281731009483337,"shotType":"Header","isBlocked":false,"isOnTarget":true,"situation":"FromCorner","period":"SecondHalf"},{"id":3000423637,"eventType":"Goal","teamId":8524,"playerName":"Charles De Ketelaere","x":101.0172413796,"y":35.83,"min":72,"expectedGoals":0.42157307267189026,"expectedGoalsOnTarget":0.9352420568466187,"shotType":"Header","isBlocked":false,"isOnTarget":true,"situation":"FromCorner","period":"SecondHalf"},{"id":3000425725,"eventType":"Goal","teamId":8636,"playerName":"Petar Sučić","x":94,"y":34,"min":76,"expectedGoals":0.7884,"expectedGoalsOnTarget":0.8417736887931824,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"Penalty","period":"SecondHalf"},{"id":3000427451,"eventType":"AttemptSaved","teamId":8524,"playerName":"Charles De Ketelaere","x":100.44827586240001,"y":34.68625,"min":80,"expectedGoals":0.4886147379875183,"expectedGoalsOnTarget":0.5573729276657104,"shotType":"LeftFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"SecondHalf"},{"id":3000427933,"eventType":"Goal","teamId":8524,"playerName":"Charles De Ketelaere","x":92,"y":34.838750000000005,"min":80,"expectedGoals":0.2351103574037552,"expectedGoalsOnTarget":0.30615919828414917,"shotType":"LeftFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"SecondHalf"},{"id":3000431375,"eventType":"AttemptSaved","teamId":8524,"playerName":"Mario Pašalić","x":86.6749999996,"y":25.7071875,"min":87,"expectedGoals":0.068648561835289,"expectedGoalsOnTarget":0.06464575976133347,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"SecondHalf"},{"id":3000433803,"eventType":"Goal","teamId":8524,"playerName":"Franck Kessié","x":94,"y":34,"min":90,"expectedGoals":0.7884,"expectedGoalsOnTarget":0.7809493541717529,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"Penalty","period":"SecondHalf"},{"id":3000435277,"eventType":"AttemptSaved","teamId":8636,"playerName":"Carlos Augusto","x":91.9,"y":46.5931210156,"min":90,"expectedGoals":0.051542941480875015,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"SecondHalf"},{"id":3000435557,"eventType":"Miss","teamId":8636,"playerName":"Manuel Akanji","x":95.73684210409999,"y":37.50750000000001,"min":90,"expectedGoals":0.03347289189696312,"expectedGoalsOnTarget":0,"shotType":"Header","isBlocked":false,"isOnTarget":false,"situation":"FromCorner","period":"SecondHalf"}],"stats":{"BallPossesion":[41,59],"expected_goals":["2.92","3.33"],"total_shots":[15,16],"ShotsOnTarget":[10,6],"touches_opp_box":[32,36],"big_chance":[4,7],"big_chance_missed_title":[1,3],"accurate_passes":["365 (87%)","556 (89%)"],"yellow_cards":[2,1],"corners":[5,6],"shots":[null,null],"ShotsOffTarget":[1,4],"blocked_shots":[4,6],"shots_woodwork":[0,0],"shots_inside_box":[10,13],"shots_outside_box":[5,3],"expected_goals_open_play":["1.65","2.12"],"expected_goals_set_play":["0.49","0.43"],"expected_goals_non_penalty":["2.13","2.54"],"expected_goals_on_target":["3.74","3.72"],"passes":[419,624],"own_half_passes":[165,350],"opposition_half_passes":[200,206],"long_balls_accurate":["13 (43%)","32 (59%)"],"accurate_crosses":["5 (23%)","8 (38%)"],"player_throws":[15,13],"Offsides":[4,0],"defense":[null,null],"matchstats.headers.tackles":[11,7],"interceptions":[13,9],"shot_blocks":[6,3],"clearances":[20,29],"keeper_saves":[2,6],"duels":[null,null],"duel_won":[40,33],"ground_duels_won":["31 (57%)","23 (43%)"],"aerials_won":["9 (47%)","10 (53%)"],"dribbles_succeeded":["11 (79%)","9 (69%)"],"discipline":[null,null],"red_cards":[0,0],"fouls":[9,10]},"h2h":[5,11,16],"hg":4,"ag":4,"date":"2026-11-22","leagueKo":"Serie A","brand":{"channel":"Fútbol en Datos","handle":"@futbolendatos","accent":"#0aac23","credit":"데이터 · FOTMOB","intro_title":"이번 주, 숫자로<br>다시 보는 빅매치","outro_title":"구독하면<br>매주 이 분석을 받습니다","channel_en":"Football By Numbers","channel_es":"Fútbol en Datos","channel_neutral":"FOOTBALL BY NUMBERS","handle_en":"@footballbynumbers","handle_es":"@futbolendatos"},"i18n":{"ui":{"intro_kicker":"ANÁLISIS SEMANAL","intro_title":"Los partidazos<br>de la semana, en datos","outro_title":"Suscríbete y recibe<br>este análisis cada semana","round":"J","vs":"VS","exp_goals":"Goles esperados","score_kicker":"RESULTADO · GOLES ESPERADOS","verdict_even":"El marcador refleja lo que pasó en el campo","verdict_lucky":"{team} sacó {gap} goles más de lo que mereció","xg_kicker":"xG ACUMULADO · MINUTOS DE GOL","xg_title":"Cómo se desarrolló","xg_axis":"xG acumulado","xg_note":"Los goles esperados (xG) miden la calidad de cada disparo de 0 a 1. Cada <b>escalón vertical<\/b> es una ocasión real.","shot_kicker":"DISPAROS · TAMAÑO = xG","shot_title":"Desde dónde dispararon","shot_attack":"ataca","shot_goal":"con borde = gol","shot_count":"{n} disparos","mom_kicker":"DOMINIO POR MINUTO","mom_title":"Quién llevaba el partido","mom_half":"Descanso","mom_note":"Hacia arriba empuja <b style=\"color:{hc}\">{home}<\/b>, hacia abajo <b style=\"color:{ac}\">{away}<\/b>. ▼ marca un gol.","stat_kicker":"MÉTRICAS CLAVE","stat_title":"La diferencia en números","tac_kicker":"POSICIONES MEDIAS · RUTAS DE ATAQUE","tac_title":"Cómo se pararon y por dónde atacaron","tac_attack":"ataca ↑","tac_note":"Los números son dorsales. Las barras de arriba muestran el <b>reparto izquierda / centro / derecha<\/b>.","rate_kicker":"MEJORES NOTAS","rate_title":"Quién mandó en el partido","zone_left":"I","zone_center":"C","zone_right":"D","st_poss":"Posesión","st_xg":"Goles esperados","st_shots":"Disparos","st_sot":"A puerta","st_big":"Ocasiones claras","st_box":"Toques en el área","shorts_hook_tail":"Qué significa esto, en 30 segundos.","shorts_score":"Resultado","shorts_xg":"Goles esperados","shorts_even":"Marcador y juego <b>coincidieron<\/b>.","shorts_lucky":"<b>{team}<\/b> sacó unos {gap} goles más de lo merecido.","shorts_attack":"<b style=\"color:{hc}\">{home}<\/b> ataca hacia arriba · <b style=\"color:{ac}\">{away}<\/b> hacia abajo","shorts_cta":"Análisis completo<br>en el canal","rank_chip":"#{idx} · {pts} pts en {played}"}}};
+const B = M.brand || {};
+const T = (M.i18n && M.i18n.ui) || {};
+const C = {home:'#338ced', away:'#d28e05'};
+if (B.accent) document.documentElement.style.setProperty('--accent', B.accent);
+const esc = s => String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const n2 = v => (Math.round(v*100)/100).toFixed(2);
+const t = (k,v) => String(T[k] ?? '').replace(/\{(\w+)\}/g,(_,g)=> v && v[g]!=null ? v[g] : '');
+const S = document.getElementById('stage');
+
+const HX = M.shots.filter(s=>s.teamId===M.homeId).reduce((a,s)=>a+(s.expectedGoals||0),0);
+const AX = M.shots.filter(s=>s.teamId===M.awayId).reduce((a,s)=>a+(s.expectedGoals||0),0);
+const st = M.stats||{};
+const num = (k,i)=>{ const v=st[k]; return v? parseFloat(v[i]) : null; };
+
+/* 훅: 격차가 가장 극적인 지표 */
+function hook(){
+  const cands=[['big_chance',T.st_big],['touches_opp_box',T.st_box],
+               ['ShotsOnTarget',T.st_sot],['total_shots',T.st_shots]]
+    .map(([k,ko])=>{ const a=num(k,0),b=num(k,1);
+      return (a==null||b==null)?null:{ko,a,b,ratio:Math.abs(a-b)/((a+b)||1)}; })
+    .filter(Boolean).sort((x,y)=>y.ratio-x.ratio);
+  if(Math.abs(HX-AX) > 2.4) return {ko:T.exp_goals, a:n2(HX), b:n2(AX)};
+  return cands[0] ? {ko:cands[0].ko, a:cands[0].a, b:cands[0].b} : null;
+}
+
+const slides=[]; const add=h=>slides.push(h);
+const hk=hook();
+const gap=(M.hg-M.ag)-(HX-AX);
+
+/* 1 훅 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(M.leagueKo)} · ${esc(M.date)}</div>
+  <div class="grow st">
+    <div class="lab" style="margin-bottom:44px">${esc(hk?hk.ko:'')}</div>
+    <div style="display:flex;align-items:center;gap:28px">
+      <div style="flex:1" class="team" style="color:${C.home}">
+        <span style="color:${C.home}">${esc(M.home)}</span></div>
+      <div class="huge num" style="color:${C.home}">${esc(hk?hk.a:'')}</div>
+    </div>
+    <div class="rule"></div>
+    <div style="display:flex;align-items:center;gap:28px">
+      <div style="flex:1" class="team"><span style="color:${C.away}">${esc(M.away)}</span></div>
+      <div class="huge num" style="color:${C.away}">${esc(hk?hk.b:'')}</div>
+    </div>
+  </div>
+  ${T.shorts_hook_tail ? `<div class="note st">${esc(T.shorts_hook_tail)}</div>` : ''}
+</div>`);
+
+/* 2 스코어 */
+const verdict = Math.abs(gap) < 0.8 ? (T.shorts_even||'')
+  : t('shorts_lucky', {team: esc(gap>0?M.home:M.away), gap: Math.abs(gap).toFixed(1)});
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(T.shorts_score||'')}</div>
+  <div class="grow st">
+    <div style="display:flex;align-items:flex-end;gap:30px">
+      <div style="flex:1"><div class="team" style="color:${C.home}">${esc(M.home)}</div>
+        <div class="big num">${M.hg}</div></div>
+      <div style="flex:1;text-align:right"><div class="team" style="color:${C.away}">${esc(M.away)}</div>
+        <div class="big num">${M.ag}</div></div>
+    </div>
+    <div class="rule" style="margin:50px 0 34px"></div>
+    <div class="lab">${esc(T.shorts_xg||'')}</div>
+    <div style="display:flex;gap:30px;margin-top:12px">
+      <div style="flex:1" class="big num" style="font-size:104px;color:${C.home}">
+        <span style="color:${C.home}">${n2(HX)}</span></div>
+      <div style="flex:1;text-align:right" class="big num">
+        <span style="color:${C.away}">${n2(AX)}</span></div>
+    </div>
+  </div>
+  ${verdict ? `<div class="note st">${verdict}</div>` : ''}
+</div>`);
+
+/* 3 슈팅 맵 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(T.shot_kicker||'')}</div>
+  <div class="grow st">${shotMapV()}</div>
+  <div class="note st">${t('shorts_attack',{home:esc(M.home),away:esc(M.away),hc:C.home,ac:C.away})}</div>
+</div>`);
+
+/* 4 지표 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(T.stat_kicker||'')}</div>
+  <div class="grow st">${bars()}</div>
+</div>`);
+
+/* 5 마무리 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(B.channel||'')}</div>
+  <div class="grow st"><h1>${T.shorts_cta||''}</h1>
+    <div class="lab" style="margin-top:46px">${esc(B.handle||'')}</div></div>
+</div>`);
+
+/* ── 차트 ── */
+function shotMapV(){
+  const W=936,H=1140,pad=24,pw=105,ph=68;
+  const X = y => pad + (y/ph)*(W-pad*2);
+  const Y = x => H/2 - ((x-52.5)/pw)*(H-pad*2);
+  let g=`<rect x="${pad}" y="${pad}" width="${W-pad*2}" height="${H-pad*2}"
+          fill="var(--pitch)" stroke="var(--pitch-line)" stroke-width="2" rx="8"/>
+    <line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="var(--pitch-line)" stroke-width="2"/>
+    <circle cx="${W/2}" cy="${H/2}" r="100" fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+    <rect x="${X(13.84)}" y="${Y(105)}" width="${X(54.16)-X(13.84)}" height="${(H-pad*2)*0.157}"
+      fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+    <rect x="${X(13.84)}" y="${Y(0)-(H-pad*2)*0.157}" width="${X(54.16)-X(13.84)}" height="${(H-pad*2)*0.157}"
+      fill="none" stroke="var(--pitch-line)" stroke-width="2"/>`;
+  const pts=M.shots.filter(s=>s.x!=null).map(s=>{
+    const home=s.teamId===M.homeId;
+    return {cx:X(home?s.y:ph-s.y), cy:home?Y(s.x):Y(pw-s.x),
+      col:home?C.home:C.away, r:9+Math.sqrt(Math.max(s.expectedGoals||0,0))*54,
+      goal:s.eventType==='Goal'};
+  });
+  g += [...pts].sort((a,b)=>b.r-a.r).map((p,i)=>
+    `<circle class="pl" style="animation-delay:${i*0.02}s" cx="${p.cx}" cy="${p.cy}" r="${p.r}"
+      fill="${p.col}" fill-opacity="${p.goal?.95:.34}"
+      stroke="${p.goal?'#fff':p.col}" stroke-width="${p.goal?5:2}"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
+}
+
+function bars(){
+  const rows=[[T.st_poss,'BallPossesion','%'],[T.exp_goals,'expected_goals',''],
+              [T.st_sot,'ShotsOnTarget',''],[T.st_big,'big_chance','']]
+    .map(([ko,k,u])=>{ const a=num(k,0),b=num(k,1);
+      if(a==null||b==null) return null;
+      const tt=(a+b)||1;
+      return {ko,u,a:st[k][0],b:st[k][1],pa:a/tt}; }).filter(Boolean);
+  const W=936, rh=212, H=rows.length*rh, full=W;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${rows.map((r,i)=>{
+    const y=i*rh+42, wa=r.pa*full, bh=38;
+    return `<text x="0" y="${y-14}" style="font-size:33px;font-weight:700;fill:var(--text-2)">${esc(r.ko)}</text>
+      <rect x="0" y="${y}" width="${Math.max(wa-3,2)}" height="${bh}" fill="${C.home}" rx="5"/>
+      <rect x="${wa+3}" y="${y}" width="${Math.max(full-wa-3,2)}" height="${bh}" fill="${C.away}" rx="5"/>
+      <text x="0" y="${y+104}" class="num" style="font-size:54px;font-weight:900;fill:${C.home}">${esc(r.a)}${r.u}</text>
+      <text x="${full}" y="${y+104}" text-anchor="end" class="num"
+        style="font-size:54px;font-weight:900;fill:${C.away}">${esc(r.b)}${r.u}</text>`;
+  }).join('')}</svg>`;
+}
+
+/* ── 조작 ── */
+S.innerHTML = slides.join('') +
+  `<svg id="grain" xmlns="http://www.w3.org/2000/svg"><filter id="n">
+     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3"/></filter>
+   <rect width="100%" height="100%" filter="url(#n)"/></svg>`;
+if (B.channel) S.querySelectorAll('.slide').forEach(e=>
+  e.insertAdjacentHTML('beforeend', `<div class="wm"><i></i>${esc(B.channel)}</div>`));
+const els=[...S.querySelectorAll('.slide')];
+let cur=0, auto=null;
+function show(i){ cur=(i+els.length)%els.length;
+  els.forEach((e,k)=>e.classList.toggle('on',k===cur));
+  document.getElementById('bar').style.width=((cur+1)/els.length*100)+'%'; }
+function fit(){ S.style.transform=`scale(${Math.min(innerWidth/1080, innerHeight/1920)})`; }
+addEventListener('resize',fit); fit(); show(0);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') show(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp') show(cur-1);
+  else if(e.key===' '){ e.preventDefault();
+    if(auto){clearInterval(auto);auto=null;} else auto=setInterval(()=>show(cur+1),4000); }
+  else if(e.key.toLowerCase()==='f') document.documentElement.requestFullscreen?.();
+});
+S.addEventListener('click',e=>show(cur + (e.clientY < innerHeight/2 ? -1 : 1)));
+</script>
+</body>
+</html>

@@ -4,35 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root{--surface:#161616;--surface-2:#1f2024;--line:#2e3034;
-        --text:#f2f2f2;--text-2:#a2a6ad;--text-3:#6f747c;
-        --home:#338ced;--away:#d28e05;--accent:#0aac23}
+  :root{--bg:#0A0B0D;--surface:#14161A;--line:#24282E;--line-soft:#1A1D22;
+    --text:#F5F6F7;--text-2:#929AA5;--text-3:#5C636D;
+    --home:#338ced;--away:#d28e05;--accent:#0aac23;
+    --pitch:#101317;--pitch-line:#2B3037}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:#000;height:100%;overflow:hidden;font-family:'Noto Sans KR',system-ui,sans-serif}
+  html,body{background:#000;height:100%;overflow:hidden;
+    font-family:'Archivo','Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
   #fit{position:absolute;inset:0;display:grid;place-items:center}
-  #stage{width:1080px;height:1920px;background:var(--surface);color:var(--text);
-         position:relative;transform-origin:center;overflow:hidden}
-  .slide{position:absolute;inset:0;padding:120px 70px 150px;display:none;flex-direction:column}
-  .slide.on{display:flex;animation:in .4s cubic-bezier(.2,.7,.2,1) both}
-  @keyframes in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-  .kicker{font-size:34px;font-weight:700;letter-spacing:.14em;color:var(--text-3)}
-  h1{font-size:104px;font-weight:900;line-height:1.1;letter-spacing:-.03em}
-  h2{font-size:68px;font-weight:900;line-height:1.14;letter-spacing:-.02em}
+  #stage{width:1080px;height:1920px;background:var(--bg);color:var(--text);
+    position:relative;transform-origin:center;overflow:hidden}
+  #stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(760px 560px at 12% -6%, rgba(255,255,255,.05), transparent 70%),
+               radial-gradient(700px 700px at 100% 108%, rgba(0,0,0,.5), transparent 60%)}
+  #grain{position:absolute;inset:0;pointer-events:none;opacity:.035;mix-blend-mode:overlay}
+
+  .slide{position:absolute;inset:0;padding:110px 72px 150px;display:none;flex-direction:column}
+  .slide.on{display:flex}
+  .slide.on .st{animation:rise .5s cubic-bezier(.16,.84,.26,1) both}
+  .slide.on .st:nth-child(2){animation-delay:.08s}
+  .slide.on .st:nth-child(3){animation-delay:.15s}
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+  .top{display:flex;align-items:center;gap:16px;padding-bottom:24px;
+       border-bottom:1px solid var(--line);
+       font-size:30px;font-weight:700;letter-spacing:.16em;color:var(--text-3);
+       text-transform:uppercase}
+  .top i{display:block;width:34px;height:5px;border-radius:3px;background:var(--accent);flex:none}
   .grow{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-  .huge{font-size:260px;font-weight:900;line-height:.92;letter-spacing:-.05em;
-        font-variant-numeric:tabular-nums}
-  .big{font-size:150px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
-  .note{font-size:40px;color:var(--text-2);line-height:1.45}
-  .hl{color:var(--text);font-weight:700}
-  .wm{position:absolute;left:70px;bottom:70px;font-size:32px;font-weight:700;color:var(--text-3)}
-  .wm b{color:var(--accent)}
+  h1{font-size:106px;font-weight:900;line-height:1.08;letter-spacing:-.035em}
+  .num{font-variant-numeric:tabular-nums}
+  .huge{font-size:238px;font-weight:900;line-height:.9;letter-spacing:-.055em}
+  .big{font-size:146px;font-weight:900;line-height:1}
+  .lab{font-size:36px;font-weight:700;color:var(--text-2);letter-spacing:.02em}
+  .team{font-size:46px;font-weight:800;line-height:1.18;letter-spacing:-.015em}
+  .note{font-size:38px;color:var(--text-2);line-height:1.45;
+        padding-top:28px;border-top:1px solid var(--line-soft)}
+  .note b{color:var(--text);font-weight:700}
+  .rule{height:2px;background:var(--line);margin:36px 0}
+  .wm{position:absolute;left:72px;bottom:72px;font-size:30px;font-weight:700;
+      color:var(--text-3);display:flex;align-items:center;gap:12px}
+  .wm i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;
+        border-bottom:14px solid var(--accent);display:block}
   svg{display:block;overflow:visible;max-width:100%}
-  .pl{animation:pop .4s cubic-bezier(.2,.9,.3,1.4) both;transform-box:fill-box;transform-origin:center}
+  .pl{animation:pop .4s cubic-bezier(.2,.9,.3,1.4) both;
+      transform-box:fill-box;transform-origin:center}
   @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
   #bar{position:fixed;left:0;top:0;height:4px;background:var(--accent);z-index:9;transition:width .3s}
-  #hud{position:fixed;left:14px;bottom:10px;font-size:12px;color:#555;font-family:ui-monospace,monospace}
+  #hud{position:fixed;left:14px;bottom:10px;font-size:12px;color:#474b52;font-family:ui-monospace,monospace}
 </style>
 </head>
 <body>
@@ -40,12 +63,14 @@
 <div id="fit"><div id="stage"></div></div>
 <div id="hud">← → 이동 · Space 자동재생(4초) · F 전체화면</div>
 <script>
-const M = __DATA__;            // 경기 하나
+const M = __DATA__;
 const B = M.brand || {};
+const T = (M.i18n && M.i18n.ui) || {};
 const C = {home:'#338ced', away:'#d28e05'};
 if (B.accent) document.documentElement.style.setProperty('--accent', B.accent);
 const esc = s => String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const n2 = v => (Math.round(v*100)/100).toFixed(2);
+const t = (k,v) => String(T[k] ?? '').replace(/\{(\w+)\}/g,(_,g)=> v && v[g]!=null ? v[g] : '');
 const S = document.getElementById('stage');
 
 const HX = M.shots.filter(s=>s.teamId===M.homeId).reduce((a,s)=>a+(s.expectedGoals||0),0);
@@ -53,156 +78,136 @@ const AX = M.shots.filter(s=>s.teamId===M.awayId).reduce((a,s)=>a+(s.expectedGoa
 const st = M.stats||{};
 const num = (k,i)=>{ const v=st[k]; return v? parseFloat(v[i]) : null; };
 
-/* 훅: 격차가 가장 극적인 지표 하나를 고른다 */
+/* 훅: 격차가 가장 극적인 지표 */
 function hook(){
-  const cands = [
-    {k:'big_chance', ko:'결정적 기회'},
-    {k:'touches_opp_box', ko:'상대 박스 터치'},
-    {k:'ShotsOnTarget', ko:'유효 슈팅'},
-    {k:'total_shots', ko:'전체 슈팅'},
-  ].map(c=>{
-    const a=num(c.k,0), b=num(c.k,1);
-    if(a==null||b==null) return null;
-    return {...c, a, b, ratio:(Math.abs(a-b))/((a+b)||1), diff:Math.abs(a-b)};
-  }).filter(Boolean).sort((x,y)=>y.ratio-x.ratio);
-  const xgGap = Math.abs(HX-AX);
-  if(xgGap > 2.4) return {ko:'기대득점', a:n2(HX), b:n2(AX)};
+  const cands=[['big_chance',T.st_big],['touches_opp_box',T.st_box],
+               ['ShotsOnTarget',T.st_sot],['total_shots',T.st_shots]]
+    .map(([k,ko])=>{ const a=num(k,0),b=num(k,1);
+      return (a==null||b==null)?null:{ko,a,b,ratio:Math.abs(a-b)/((a+b)||1)}; })
+    .filter(Boolean).sort((x,y)=>y.ratio-x.ratio);
+  if(Math.abs(HX-AX) > 2.4) return {ko:T.exp_goals, a:n2(HX), b:n2(AX)};
   return cands[0] ? {ko:cands[0].ko, a:cands[0].a, b:cands[0].b} : null;
 }
 
-const slides = [];
-const add = h => slides.push(h);
-const hk = hook();
+const slides=[]; const add=h=>slides.push(h);
+const hk=hook();
+const gap=(M.hg-M.ag)-(HX-AX);
 
-/* 1. 훅 */
+/* 1 훅 */
 add(`<div class="slide">
-  <div class="kicker">${esc(M.leagueKo)} · ${esc(M.date)}</div>
-  <div class="grow">
-    <div class="note" style="margin-bottom:46px">${esc(hk?hk.ko:'이 경기의 숫자')}</div>
-    <div style="display:flex;align-items:center;gap:30px">
-      <div style="flex:1;font-size:46px;font-weight:700;color:${C.home};line-height:1.2">${esc(M.home)}</div>
-      <div class="huge" style="color:${C.home}">${esc(hk?hk.a:'')}</div>
+  <div class="top st"><i></i>${esc(M.leagueKo)} · ${esc(M.date)}</div>
+  <div class="grow st">
+    <div class="lab" style="margin-bottom:44px">${esc(hk?hk.ko:'')}</div>
+    <div style="display:flex;align-items:center;gap:28px">
+      <div style="flex:1" class="team" style="color:${C.home}">
+        <span style="color:${C.home}">${esc(M.home)}</span></div>
+      <div class="huge num" style="color:${C.home}">${esc(hk?hk.a:'')}</div>
     </div>
-    <div style="height:3px;background:var(--line);margin:34px 0"></div>
-    <div style="display:flex;align-items:center;gap:30px">
-      <div style="flex:1;font-size:46px;font-weight:700;color:${C.away};line-height:1.2">${esc(M.away)}</div>
-      <div class="huge" style="color:${C.away}">${esc(hk?hk.b:'')}</div>
-    </div>
-  </div>
-  <div class="note">이게 무슨 뜻인지, 30초 안에.</div>
-</div>`);
-
-/* 2. 스코어 vs 기대득점 */
-const gap = (M.hg - M.ag) - (HX - AX);
-add(`<div class="slide">
-  <div class="kicker">실제 스코어</div>
-  <div class="grow">
-    <div class="row" style="display:flex;align-items:baseline;gap:34px">
-      <div style="flex:1">
-        <div style="font-size:44px;font-weight:700;color:${C.home}">${esc(M.home)}</div>
-        <div class="big">${M.hg}</div>
-      </div>
-      <div style="flex:1;text-align:right">
-        <div style="font-size:44px;font-weight:700;color:${C.away}">${esc(M.away)}</div>
-        <div class="big">${M.ag}</div>
-      </div>
-    </div>
-    <div class="kicker" style="margin-top:80px">내용상 기대득점</div>
-    <div class="row" style="display:flex;align-items:baseline;gap:34px;margin-top:14px">
-      <div style="flex:1"><div class="big" style="font-size:110px;color:${C.home}">${n2(HX)}</div></div>
-      <div style="flex:1;text-align:right"><div class="big" style="font-size:110px;color:${C.away}">${n2(AX)}</div></div>
+    <div class="rule"></div>
+    <div style="display:flex;align-items:center;gap:28px">
+      <div style="flex:1" class="team"><span style="color:${C.away}">${esc(M.away)}</span></div>
+      <div class="huge num" style="color:${C.away}">${esc(hk?hk.b:'')}</div>
     </div>
   </div>
-  <div class="note">${Math.abs(gap) < 0.8
-      ? '스코어와 내용이 <span class="hl">거의 일치</span>한 경기.'
-      : `<span class="hl">${esc(gap>0?M.home:M.away)}</span>가 내용보다 약 ${(Math.abs(gap)).toFixed(1)}골 이득.`}</div>
+  ${T.shorts_hook_tail ? `<div class="note st">${esc(T.shorts_hook_tail)}</div>` : ''}
 </div>`);
 
-/* 3. 슈팅 맵 (세로) */
+/* 2 스코어 */
+const verdict = Math.abs(gap) < 0.8 ? (T.shorts_even||'')
+  : t('shorts_lucky', {team: esc(gap>0?M.home:M.away), gap: Math.abs(gap).toFixed(1)});
 add(`<div class="slide">
-  <div class="kicker">슈팅 위치 · 원 크기 = 기대득점</div>
-  <div class="grow">${shotMapV()}</div>
-  <div class="note"><span style="color:${C.home}" class="hl">${esc(M.home)}</span> 위로 공격 ·
-    <span style="color:${C.away}" class="hl">${esc(M.away)}</span> 아래로 공격</div>
-</div>`);
-
-/* 4. 핵심 지표 */
-add(`<div class="slide">
-  <div class="kicker">핵심 지표</div>
-  <div class="grow">${bars()}</div>
-</div>`);
-
-/* 5. 마무리 */
-add(`<div class="slide">
-  <div class="grow">
-    <div class="kicker">${esc(B.channel||'')}</div>
-    <h1 style="margin-top:26px">전체 분석은<br>본편에서</h1>
-    <div class="note" style="margin-top:50px">${esc(B.handle||'')}</div>
+  <div class="top st"><i></i>${esc(T.shorts_score||'')}</div>
+  <div class="grow st">
+    <div style="display:flex;align-items:flex-end;gap:30px">
+      <div style="flex:1"><div class="team" style="color:${C.home}">${esc(M.home)}</div>
+        <div class="big num">${M.hg}</div></div>
+      <div style="flex:1;text-align:right"><div class="team" style="color:${C.away}">${esc(M.away)}</div>
+        <div class="big num">${M.ag}</div></div>
+    </div>
+    <div class="rule" style="margin:50px 0 34px"></div>
+    <div class="lab">${esc(T.shorts_xg||'')}</div>
+    <div style="display:flex;gap:30px;margin-top:12px">
+      <div style="flex:1" class="big num" style="font-size:104px;color:${C.home}">
+        <span style="color:${C.home}">${n2(HX)}</span></div>
+      <div style="flex:1;text-align:right" class="big num">
+        <span style="color:${C.away}">${n2(AX)}</span></div>
+    </div>
   </div>
-  <div class="note">${esc(B.credit||'데이터 · FOTMOB')}</div>
+  ${verdict ? `<div class="note st">${verdict}</div>` : ''}
 </div>`);
 
-/* ---------- 차트 ---------- */
+/* 3 슈팅 맵 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(T.shot_kicker||'')}</div>
+  <div class="grow st">${shotMapV()}</div>
+  <div class="note st">${t('shorts_attack',{home:esc(M.home),away:esc(M.away),hc:C.home,ac:C.away})}</div>
+</div>`);
+
+/* 4 지표 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(T.stat_kicker||'')}</div>
+  <div class="grow st">${bars()}</div>
+</div>`);
+
+/* 5 마무리 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(B.channel||'')}</div>
+  <div class="grow st"><h1>${T.shorts_cta||''}</h1>
+    <div class="lab" style="margin-top:46px">${esc(B.handle||'')}</div></div>
+</div>`);
+
+/* ── 차트 ── */
 function shotMapV(){
-  const W=940, H=1180, pad=26, pw=105, ph=68;
-  // 세로 피치: 가로=68, 세로=105. 홈은 위로, 원정은 아래로 공격.
+  const W=936,H=1140,pad=24,pw=105,ph=68;
   const X = y => pad + (y/ph)*(W-pad*2);
   const Y = x => H/2 - ((x-52.5)/pw)*(H-pad*2);
-  let g = `<rect x="${pad}" y="${pad}" width="${W-pad*2}" height="${H-pad*2}"
-            fill="#1b1d21" stroke="#3a3d42" stroke-width="2" rx="6"/>
-    <line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="#3a3d42" stroke-width="2"/>
-    <circle cx="${W/2}" cy="${H/2}" r="105" fill="none" stroke="#3a3d42" stroke-width="2"/>`;
-  [[1,'top'],[-1,'bot']].forEach(([d])=>{
-    const y0 = d>0 ? Y(105) : Y(0);
-    g += `<rect x="${X(13.84)}" y="${d>0?y0:y0-(H-pad*2)*0.157}" width="${X(54.16)-X(13.84)}"
-            height="${(H-pad*2)*0.157}" fill="none" stroke="#3a3d42" stroke-width="2"/>`;
-  });
-
-  const pts = M.shots.filter(s=>s.x!=null).map(s=>{
-    const home = s.teamId===M.homeId;
-    return {s, home,
-      cx: X(home ? s.y : ph - s.y),
-      cy: home ? Y(s.x) : Y(pw - s.x),
-      col: home ? C.home : C.away,
-      r: 9 + Math.sqrt(Math.max(s.expectedGoals||0,0))*56,
-      goal: s.eventType==='Goal'};
+  let g=`<rect x="${pad}" y="${pad}" width="${W-pad*2}" height="${H-pad*2}"
+          fill="var(--pitch)" stroke="var(--pitch-line)" stroke-width="2" rx="8"/>
+    <line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="var(--pitch-line)" stroke-width="2"/>
+    <circle cx="${W/2}" cy="${H/2}" r="100" fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+    <rect x="${X(13.84)}" y="${Y(105)}" width="${X(54.16)-X(13.84)}" height="${(H-pad*2)*0.157}"
+      fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+    <rect x="${X(13.84)}" y="${Y(0)-(H-pad*2)*0.157}" width="${X(54.16)-X(13.84)}" height="${(H-pad*2)*0.157}"
+      fill="none" stroke="var(--pitch-line)" stroke-width="2"/>`;
+  const pts=M.shots.filter(s=>s.x!=null).map(s=>{
+    const home=s.teamId===M.homeId;
+    return {cx:X(home?s.y:ph-s.y), cy:home?Y(s.x):Y(pw-s.x),
+      col:home?C.home:C.away, r:9+Math.sqrt(Math.max(s.expectedGoals||0,0))*54,
+      goal:s.eventType==='Goal'};
   });
   g += [...pts].sort((a,b)=>b.r-a.r).map((p,i)=>
-    `<circle class="pl" style="animation-delay:${i*0.022}s" cx="${p.cx}" cy="${p.cy}" r="${p.r}"
-      fill="${p.col}" fill-opacity="${p.goal?.95:.38}"
+    `<circle class="pl" style="animation-delay:${i*0.02}s" cx="${p.cx}" cy="${p.cy}" r="${p.r}"
+      fill="${p.col}" fill-opacity="${p.goal?.95:.34}"
       stroke="${p.goal?'#fff':p.col}" stroke-width="${p.goal?5:2}"/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
 }
 
 function bars(){
-  const rows=[['점유율','BallPossesion','%'],['기대득점','expected_goals',''],
-              ['유효 슈팅','ShotsOnTarget',''],['결정적 기회','big_chance','']]
-    .map(([ko,k,u])=>{
-      const a=num(k,0), b=num(k,1);
+  const rows=[[T.st_poss,'BallPossesion','%'],[T.exp_goals,'expected_goals',''],
+              [T.st_sot,'ShotsOnTarget',''],[T.st_big,'big_chance','']]
+    .map(([ko,k,u])=>{ const a=num(k,0),b=num(k,1);
       if(a==null||b==null) return null;
-      const t=(a+b)||1;
-      return {ko,u,a:st[k][0],b:st[k][1],pa:a/t,pb:b/t};
-    }).filter(Boolean);
-  const W=940, rh=215, H=rows.length*rh;
-  const full=W-20;
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
-    ${rows.map((r,i)=>{
-      const y=i*rh+40, wa=r.pa*full, bh=40;
-      return `
-      <text x="0" y="${y-12}" style="font-size:34px;font-weight:700;fill:var(--text-2)">${esc(r.ko)}</text>
-      <rect x="0"  y="${y+4}" width="${Math.max(wa-3,2)}" height="${bh}" fill="${C.home}" rx="5"/>
-      <rect x="${wa+3}" y="${y+4}" width="${Math.max(full-wa-3,2)}" height="${bh}" fill="${C.away}" rx="5"/>
-      <text x="0" y="${y+108}" style="font-size:52px;font-weight:900;fill:${C.home}">${esc(r.a)}${r.u}</text>
-      <text x="${full}" y="${y+108}" text-anchor="end"
-            style="font-size:52px;font-weight:900;fill:${C.away}">${esc(r.b)}${r.u}</text>`;
-    }).join('')}
-  </svg>`;
+      const tt=(a+b)||1;
+      return {ko,u,a:st[k][0],b:st[k][1],pa:a/tt}; }).filter(Boolean);
+  const W=936, rh=212, H=rows.length*rh, full=W;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${rows.map((r,i)=>{
+    const y=i*rh+42, wa=r.pa*full, bh=38;
+    return `<text x="0" y="${y-14}" style="font-size:33px;font-weight:700;fill:var(--text-2)">${esc(r.ko)}</text>
+      <rect x="0" y="${y}" width="${Math.max(wa-3,2)}" height="${bh}" fill="${C.home}" rx="5"/>
+      <rect x="${wa+3}" y="${y}" width="${Math.max(full-wa-3,2)}" height="${bh}" fill="${C.away}" rx="5"/>
+      <text x="0" y="${y+104}" class="num" style="font-size:54px;font-weight:900;fill:${C.home}">${esc(r.a)}${r.u}</text>
+      <text x="${full}" y="${y+104}" text-anchor="end" class="num"
+        style="font-size:54px;font-weight:900;fill:${C.away}">${esc(r.b)}${r.u}</text>`;
+  }).join('')}</svg>`;
 }
 
-/* ---------- 조작 ---------- */
-S.innerHTML = slides.join('');
+/* ── 조작 ── */
+S.innerHTML = slides.join('') +
+  `<svg id="grain" xmlns="http://www.w3.org/2000/svg"><filter id="n">
+     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3"/></filter>
+   <rect width="100%" height="100%" filter="url(#n)"/></svg>`;
 if (B.channel) S.querySelectorAll('.slide').forEach(e=>
-  e.insertAdjacentHTML('beforeend', `<div class="wm"><b>▲</b> ${esc(B.channel)}</div>`));
+  e.insertAdjacentHTML('beforeend', `<div class="wm"><i></i>${esc(B.channel)}</div>`));
 const els=[...S.querySelectorAll('.slide')];
 let cur=0, auto=null;
 function show(i){ cur=(i+els.length)%els.length;

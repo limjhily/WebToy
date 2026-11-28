@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shorts Newcastle United 2-2 Arsenal · Language-neutral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0A0B0D;--surface:#14161A;--line:#24282E;--line-soft:#1A1D22;
+    --text:#F5F6F7;--text-2:#929AA5;--text-3:#5C636D;
+    --home:#338ced;--away:#d28e05;--accent:#0aac23;
+    --pitch:#101317;--pitch-line:#2B3037}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#000;height:100%;overflow:hidden;
+    font-family:'Archivo','Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  #fit{position:absolute;inset:0;display:grid;place-items:center}
+  #stage{width:1080px;height:1920px;background:var(--bg);color:var(--text);
+    position:relative;transform-origin:center;overflow:hidden}
+  #stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(760px 560px at 12% -6%, rgba(255,255,255,.05), transparent 70%),
+               radial-gradient(700px 700px at 100% 108%, rgba(0,0,0,.5), transparent 60%)}
+  #grain{position:absolute;inset:0;pointer-events:none;opacity:.035;mix-blend-mode:overlay}
+
+  .slide{position:absolute;inset:0;padding:110px 72px 150px;display:none;flex-direction:column}
+  .slide.on{display:flex}
+  .slide.on .st{animation:rise .5s cubic-bezier(.16,.84,.26,1) both}
+  .slide.on .st:nth-child(2){animation-delay:.08s}
+  .slide.on .st:nth-child(3){animation-delay:.15s}
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+  .top{display:flex;align-items:center;gap:16px;padding-bottom:24px;
+       border-bottom:1px solid var(--line);
+       font-size:30px;font-weight:700;letter-spacing:.16em;color:var(--text-3);
+       text-transform:uppercase}
+  .top i{display:block;width:34px;height:5px;border-radius:3px;background:var(--accent);flex:none}
+  .grow{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+  h1{font-size:106px;font-weight:900;line-height:1.08;letter-spacing:-.035em}
+  .num{font-variant-numeric:tabular-nums}
+  .huge{font-size:238px;font-weight:900;line-height:.9;letter-spacing:-.055em}
+  .big{font-size:146px;font-weight:900;line-height:1}
+  .lab{font-size:36px;font-weight:700;color:var(--text-2);letter-spacing:.02em}
+  .team{font-size:46px;font-weight:800;line-height:1.18;letter-spacing:-.015em}
+  .note{font-size:38px;color:var(--text-2);line-height:1.45;
+        padding-top:28px;border-top:1px solid var(--line-soft)}
+  .note b{color:var(--text);font-weight:700}
+  .rule{height:2px;background:var(--line);margin:36px 0}
+  .wm{position:absolute;left:72px;bottom:72px;font-size:30px;font-weight:700;
+      color:var(--text-3);display:flex;align-items:center;gap:12px}
+  .wm i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;
+        border-bottom:14px solid var(--accent);display:block}
+  svg{display:block;overflow:visible;max-width:100%}
+  .pl{animation:pop .4s cubic-bezier(.2,.9,.3,1.4) both;
+      transform-box:fill-box;transform-origin:center}
+  @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+  #bar{position:fixed;left:0;top:0;height:4px;background:var(--accent);z-index:9;transition:width .3s}
+  #hud{position:fixed;left:14px;bottom:10px;font-size:12px;color:#474b52;font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="fit"><div id="stage"></div></div>
+<div id="hud">← → 이동 · Space 자동재생(4초) · F 전체화면</div>
+<script>
+const M = {"id":5795523,"league":"Premier League","round":"11","utcTime":"2026-11-21T17:30:00.000Z","homeId":10261,"awayId":9825,"home":"Newcastle United","away":"Arsenal","score":null,"shots":[{"id":2999508737,"eventType":"Miss","teamId":10261,"playerName":"Jacob Murphy","x":57.3799999986,"y":25.418125,"min":3,"expectedGoals":0.01572737842798233,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999511943,"eventType":"Post","teamId":9825,"playerName":"Noni Madueke","x":93.9,"y":18.604331212399998,"min":6,"expectedGoals":0.03183579444885254,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999519553,"eventType":"AttemptSaved","teamId":10261,"playerName":"Jacob Murphy","x":80.345145632,"y":23.158471341899997,"min":12,"expectedGoals":0.019177066162228584,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999531779,"eventType":"Miss","teamId":9825,"playerName":"Kai Havertz","x":91,"y":43.720509549300004,"min":22,"expectedGoals":0.058037664741277695,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999535743,"eventType":"Miss","teamId":9825,"playerName":"Noni Madueke","x":92.6,"y":21.687133761599995,"min":26,"expectedGoals":0.03919567912817001,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999537179,"eventType":"Miss","teamId":9825,"playerName":"Bruno Guimarães","x":100.3534482762,"y":34.68625,"min":28,"expectedGoals":0.4285646975040436,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999538571,"eventType":"Miss","teamId":9825,"playerName":"Declan Rice","x":76.5160194192,"y":33.00875,"min":29,"expectedGoals":0.021844347938895226,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"SetPiece","period":"FirstHalf"},{"id":2999542361,"eventType":"Goal","teamId":9825,"playerName":"Eberechi Eze","x":94.09649122639999,"y":37.672,"min":33,"expectedGoals":0.4897230863571167,"expectedGoalsOnTarget":0.8006017208099365,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999548385,"eventType":"Miss","teamId":9825,"playerName":"Noni Madueke","x":81.35873786479999,"y":41.057857143,"min":38,"expectedGoals":0.04470517858862877,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999549521,"eventType":"Miss","teamId":9825,"playerName":"Riccardo Calafiori","x":92.3,"y":22.107515927399998,"min":39,"expectedGoals":0.04248395562171936,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999552167,"eventType":"AttemptSaved","teamId":10261,"playerName":"Harvey Barnes","x":87.6411764704,"y":45.6122292954,"min":42,"expectedGoals":0.03869139775633812,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999553881,"eventType":"AttemptSaved","teamId":9825,"playerName":"Noni Madueke","x":100.732758621,"y":24.419617839300003,"min":43,"expectedGoals":0.0762249082326889,"expectedGoalsOnTarget":0.35666316747665405,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999555391,"eventType":"AttemptSaved","teamId":9825,"playerName":"Noni Madueke","x":96.2192982446,"y":33.77125,"min":45,"expectedGoals":0.12237660586833954,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":true,"isOnTarget":true,"situation":"RegularPlay","period":"FirstHalf"},{"id":2999557535,"eventType":"AttemptSaved","teamId":9825,"playerName":"Eberechi Eze","x":81.471359224,"y":49.0453503161,"min":45,"expectedGoals":0.0365736186504364,"expectedGoalsOnTarget":0.14505857229232788,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"FreeKick","period":"FirstHalf"},{"id":2999575939,"eventType":"Goal","teamId":10261,"playerName":"Harvey Barnes","x":93.5,"y":37.05,"min":49,"expectedGoals":0.24593374133110046,"expectedGoalsOnTarget":0.31849709153175354,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"SecondHalf"},{"id":2999577961,"eventType":"Miss","teamId":10261,"playerName":"Joseph Willock","x":83.94902912639999,"y":45.8924840726,"min":52,"expectedGoals":0.0478954091668129,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"FastBreak","period":"SecondHalf"},{"id":2999586029,"eventType":"AttemptSaved","teamId":10261,"playerName":"Lewis Miley","x":77.8674757296,"y":29.715714284,"min":60,"expectedGoals":0.02862650901079178,"expectedGoalsOnTarget":0.009519283659756184,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"SecondHalf"},{"id":2999587613,"eventType":"AttemptSaved","teamId":10261,"playerName":"Daniel Burn","x":98.6315789471,"y":38.284285716,"min":62,"expectedGoals":0.08989500999450684,"expectedGoalsOnTarget":0,"shotType":"Header","isBlocked":true,"isOnTarget":true,"situation":"FromCorner","period":"SecondHalf"},{"id":2999587637,"eventType":"Miss","teamId":10261,"playerName":"Joseph Willock","x":103.7672413794,"y":34.915000000000006,"min":62,"expectedGoals":0.6642023921012878,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"FromCorner","period":"SecondHalf"},{"id":2999587663,"eventType":"Goal","teamId":10261,"playerName":"Malick Thiaw","x":104.2413793104,"y":37.27875,"min":62,"expectedGoals":0.28495627641677856,"expectedGoalsOnTarget":0.9600943922996521,"shotType":"RightFoot","isBlocked":false,"isOnTarget":true,"situation":"FromCorner","period":"SecondHalf"},{"id":2999590205,"eventType":"Miss","teamId":10261,"playerName":"Joseph Willock","x":98.6315789471,"y":50.026242036300005,"min":65,"expectedGoals":0.014797289855778217,"expectedGoalsOnTarget":0,"shotType":"LeftFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"SecondHalf"},{"id":2999596261,"eventType":"AttemptSaved","teamId":10261,"playerName":"Joseph Willock","x":84.286893204,"y":31.4075,"min":73,"expectedGoals":0.14688678085803986,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":true,"isOnTarget":true,"situation":"FastBreak","period":"SecondHalf"},{"id":2999600077,"eventType":"Goal","teamId":9825,"playerName":"Noni Madueke","x":91.1,"y":34.7625,"min":78,"expectedGoals":0.07609356194734573,"expectedGoalsOnTarget":0.11792269349098206,"shotType":"LeftFoot","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","period":"SecondHalf"},{"id":2999614385,"eventType":"Miss","teamId":10261,"playerName":"Jacob Ramsey","x":87.963235294,"y":42.2928125,"min":90,"expectedGoals":0.11236275732517242,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"FastBreak","period":"SecondHalf"},{"id":2999614943,"eventType":"Miss","teamId":9825,"playerName":"Viktor Gyökeres","x":90.1,"y":48.6249681503,"min":90,"expectedGoals":0.018977090716362,"expectedGoalsOnTarget":0,"shotType":"RightFoot","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","period":"SecondHalf"}],"stats":{"BallPossesion":[34,66],"expected_goals":["1.71","1.49"],"total_shots":[12,13],"ShotsOnTarget":[3,4],"touches_opp_box":[16,22],"big_chance":[3,4],"big_chance_missed_title":[1,3],"accurate_passes":["192 (73%)","456 (86%)"],"yellow_cards":[3,3],"corners":[6,3],"shots":[null,null],"ShotsOffTarget":[5,8],"blocked_shots":[4,1],"shots_woodwork":[1,1],"shots_inside_box":[5,10],"shots_outside_box":[7,3],"expected_goals_open_play":["0.67","1.43"],"expected_goals_set_play":["1.04","0.06"],"expected_goals_non_penalty":["1.71","1.49"],"expected_goals_on_target":["1.29","1.42"],"physical_metrics":[null,null],"physical_metrics_distance_covered":[121495,121294],"physical_metrics_running":[27050,27710],"physical_metrics_sprinting":[2859,2228],"physical_metrics_number_of_sprints":[131,111],"passes":[262,529],"own_half_passes":[105,232],"opposition_half_passes":[87,224],"long_balls_accurate":["21 (45%)","17 (36%)"],"accurate_crosses":["2 (14%)","1 (7%)"],"player_throws":[16,19],"Offsides":[3,3],"defense":[null,null],"matchstats.headers.tackles":[15,9],"interceptions":[7,6],"shot_blocks":[1,2],"clearances":[23,22],"keeper_saves":[2,1],"duels":[null,null],"duel_won":[46,52],"ground_duels_won":["26 (42%)","36 (58%)"],"aerials_won":["20 (56%)","16 (44%)"],"dribbles_succeeded":["4 (50%)","7 (47%)"],"discipline":[null,null],"red_cards":[0,0],"fouls":[20,7]},"h2h":[7,3,25],"hg":2,"ag":2,"date":"2026-11-21","leagueKo":"PREMIER LEAGUE","brand":{"channel":"FOOTBALL BY NUMBERS","handle":"@number-football","accent":"#0aac23","credit":"데이터 · FOTMOB","intro_title":"이번 주, 숫자로<br>다시 보는 빅매치","outro_title":"구독하면<br>매주 이 분석을 받습니다","channel_en":"Football By Numbers","channel_es":"Fútbol en Datos","channel_neutral":"FOOTBALL BY NUMBERS","handle_en":"@footballbynumbers","handle_es":"@futbolendatos"},"i18n":{"ui":{"intro_kicker":"MATCH DATA","intro_title":"THIS WEEK<br>IN NUMBERS","outro_title":"SUBSCRIBE","round":"MD","vs":"—","exp_goals":"xG","score_kicker":"SCORE · xG","verdict_even":"","verdict_lucky":"","rank_chip":"#{idx} · {pts} pts / {played}","xg_kicker":"CUMULATIVE xG","xg_title":"","xg_axis":"xG","xg_note":"","shot_kicker":"SHOT MAP · SIZE = xG","shot_title":"","shot_attack":"→","shot_goal":"GOAL","shot_count":"{n}","mom_kicker":"MOMENTUM / MIN","mom_title":"","mom_half":"HT","mom_note":"","stat_kicker":"KEY METRICS","stat_title":"","tac_kicker":"AVERAGE POSITIONS","tac_title":"","tac_attack":"↑","tac_note":"","rate_kicker":"TOP RATINGS","rate_title":"","zone_left":"L","zone_center":"C","zone_right":"R","st_poss":"POSSESSION","st_xg":"xG","st_shots":"SHOTS","st_sot":"ON TARGET","st_big":"BIG CHANCES","st_box":"TOUCHES IN BOX","shorts_hook_tail":"","shorts_score":"SCORE","shorts_xg":"xG","shorts_even":"","shorts_lucky":"","shorts_attack":"<b style=\"color:{hc}\">{home}<\/b> ↑ · <b style=\"color:{ac}\">{away}<\/b> ↓","shorts_cta":"FULL ANALYSIS<br>ON THE CHANNEL"}}};
+const B = M.brand || {};
+const T = (M.i18n && M.i18n.ui) || {};
+const C = {home:'#338ced', away:'#d28e05'};
+if (B.accent) document.documentElement.style.setProperty('--accent', B.accent);
+const esc = s => String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const n2 = v => (Math.round(v*100)/100).toFixed(2);
+const t = (k,v) => String(T[k] ?? '').replace(/\{(\w+)\}/g,(_,g)=> v && v[g]!=null ? v[g] : '');
+const S = document.getElementById('stage');
+
+const HX = M.shots.filter(s=>s.teamId===M.homeId).reduce((a,s)=>a+(s.expectedGoals||0),0);
+const AX = M.shots.filter(s=>s.teamId===M.awayId).reduce((a,s)=>a+(s.expectedGoals||0),0);
+const st = M.stats||{};
+const num = (k,i)=>{ const v=st[k]; return v? parseFloat(v[i]) : null; };
+
+/* 훅: 격차가 가장 극적인 지표 */
+function hook(){
+  const cands=[['big_chance',T.st_big],['touches_opp_box',T.st_box],
+               ['ShotsOnTarget',T.st_sot],['total_shots',T.st_shots]]
+    .map(([k,ko])=>{ const a=num(k,0),b=num(k,1);
+      return (a==null||b==null)?null:{ko,a,b,ratio:Math.abs(a-b)/((a+b)||1)}; })
+    .filter(Boolean).sort((x,y)=>y.ratio-x.ratio);
+  if(Math.abs(HX-AX) > 2.4) return {ko:T.exp_goals, a:n2(HX), b:n2(AX)};
+  return cands[0] ? {ko:cands[0].ko, a:cands[0].a, b:cands[0].b} : null;
+}
+
+const slides=[]; const add=h=>slides.push(h);
+const hk=hook();
+const gap=(M.hg-M.ag)-(HX-AX);
+
+/* 1 훅 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(M.leagueKo)} · ${esc(M.date)}</div>
+  <div class="grow st">
+    <div class="lab" style="margin-bottom:44px">${esc(hk?hk.ko:'')}</div>
+    <div style="display:flex;align-items:center;gap:28px">
+      <div style="flex:1" class="team" style="color:${C.home}">
+        <span style="color:${C.home}">${esc(M.home)}</span></div>
+      <div class="huge num" style="color:${C.home}">${esc(hk?hk.a:'')}</div>
+    </div>
+    <div class="rule"></div>
+    <div style="display:flex;align-items:center;gap:28px">
+      <div style="flex:1" class="team"><span style="color:${C.away}">${esc(M.away)}</span></div>
+      <div class="huge num" style="color:${C.away}">${esc(hk?hk.b:'')}</div>
+    </div>
+  </div>
+  ${T.shorts_hook_tail ? `<div class="note st">${esc(T.shorts_hook_tail)}</div>` : ''}
+</div>`);
+
+/* 2 스코어 */
+const verdict = Math.abs(gap) < 0.8 ? (T.shorts_even||'')
+  : t('shorts_lucky', {team: esc(gap>0?M.home:M.away), gap: Math.abs(gap).toFixed(1)});
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(T.shorts_score||'')}</div>
+  <div class="grow st">
+    <div style="display:flex;align-items:flex-end;gap:30px">
+      <div style="flex:1"><div class="team" style="color:${C.home}">${esc(M.home)}</div>
+        <div class="big num">${M.hg}</div></div>
+      <div style="flex:1;text-align:right"><div class="team" style="color:${C.away}">${esc(M.away)}</div>
+        <div class="big num">${M.ag}</div></div>
+    </div>
+    <div class="rule" style="margin:50px 0 34px"></div>
+    <div class="lab">${esc(T.shorts_xg||'')}</div>
+    <div style="display:flex;gap:30px;margin-top:12px">
+      <div style="flex:1" class="big num" style="font-size:104px;color:${C.home}">
+        <span style="color:${C.home}">${n2(HX)}</span></div>
+      <div style="flex:1;text-align:right" class="big num">
+        <span style="color:${C.away}">${n2(AX)}</span></div>
+    </div>
+  </div>
+  ${verdict ? `<div class="note st">${verdict}</div>` : ''}
+</div>`);
+
+/* 3 슈팅 맵 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(T.shot_kicker||'')}</div>
+  <div class="grow st">${shotMapV()}</div>
+  <div class="note st">${t('shorts_attack',{home:esc(M.home),away:esc(M.away),hc:C.home,ac:C.away})}</div>
+</div>`);
+
+/* 4 지표 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(T.stat_kicker||'')}</div>
+  <div class="grow st">${bars()}</div>
+</div>`);
+
+/* 5 마무리 */
+add(`<div class="slide">
+  <div class="top st"><i></i>${esc(B.channel||'')}</div>
+  <div class="grow st"><h1>${T.shorts_cta||''}</h1>
+    <div class="lab" style="margin-top:46px">${esc(B.handle||'')}</div></div>
+</div>`);
+
+/* ── 차트 ── */
+function shotMapV(){
+  const W=936,H=1140,pad=24,pw=105,ph=68;
+  const X = y => pad + (y/ph)*(W-pad*2);
+  const Y = x => H/2 - ((x-52.5)/pw)*(H-pad*2);
+  let g=`<rect x="${pad}" y="${pad}" width="${W-pad*2}" height="${H-pad*2}"
+          fill="var(--pitch)" stroke="var(--pitch-line)" stroke-width="2" rx="8"/>
+    <line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="var(--pitch-line)" stroke-width="2"/>
+    <circle cx="${W/2}" cy="${H/2}" r="100" fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+    <rect x="${X(13.84)}" y="${Y(105)}" width="${X(54.16)-X(13.84)}" height="${(H-pad*2)*0.157}"
+      fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+    <rect x="${X(13.84)}" y="${Y(0)-(H-pad*2)*0.157}" width="${X(54.16)-X(13.84)}" height="${(H-pad*2)*0.157}"
+      fill="none" stroke="var(--pitch-line)" stroke-width="2"/>`;
+  const pts=M.shots.filter(s=>s.x!=null).map(s=>{
+    const home=s.teamId===M.homeId;
+    return {cx:X(home?s.y:ph-s.y), cy:home?Y(s.x):Y(pw-s.x),
+      col:home?C.home:C.away, r:9+Math.sqrt(Math.max(s.expectedGoals||0,0))*54,
+      goal:s.eventType==='Goal'};
+  });
+  g += [...pts].sort((a,b)=>b.r-a.r).map((p,i)=>
+    `<circle class="pl" style="animation-delay:${i*0.02}s" cx="${p.cx}" cy="${p.cy}" r="${p.r}"
+      fill="${p.col}" fill-opacity="${p.goal?.95:.34}"
+      stroke="${p.goal?'#fff':p.col}" stroke-width="${p.goal?5:2}"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
+}
+
+function bars(){
+  const rows=[[T.st_poss,'BallPossesion','%'],[T.exp_goals,'expected_goals',''],
+              [T.st_sot,'ShotsOnTarget',''],[T.st_big,'big_chance','']]
+    .map(([ko,k,u])=>{ const a=num(k,0),b=num(k,1);
+      if(a==null||b==null) return null;
+      const tt=(a+b)||1;
+      return {ko,u,a:st[k][0],b:st[k][1],pa:a/tt}; }).filter(Boolean);
+  const W=936, rh=212, H=rows.length*rh, full=W;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${rows.map((r,i)=>{
+    const y=i*rh+42, wa=r.pa*full, bh=38;
+    return `<text x="0" y="${y-14}" style="font-size:33px;font-weight:700;fill:var(--text-2)">${esc(r.ko)}</text>
+      <rect x="0" y="${y}" width="${Math.max(wa-3,2)}" height="${bh}" fill="${C.home}" rx="5"/>
+      <rect x="${wa+3}" y="${y}" width="${Math.max(full-wa-3,2)}" height="${bh}" fill="${C.away}" rx="5"/>
+      <text x="0" y="${y+104}" class="num" style="font-size:54px;font-weight:900;fill:${C.home}">${esc(r.a)}${r.u}</text>
+      <text x="${full}" y="${y+104}" text-anchor="end" class="num"
+        style="font-size:54px;font-weight:900;fill:${C.away}">${esc(r.b)}${r.u}</text>`;
+  }).join('')}</svg>`;
+}
+
+/* ── 조작 ── */
+S.innerHTML = slides.join('') +
+  `<svg id="grain" xmlns="http://www.w3.org/2000/svg"><filter id="n">
+     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3"/></filter>
+   <rect width="100%" height="100%" filter="url(#n)"/></svg>`;
+if (B.channel) S.querySelectorAll('.slide').forEach(e=>
+  e.insertAdjacentHTML('beforeend', `<div class="wm"><i></i>${esc(B.channel)}</div>`));
+const els=[...S.querySelectorAll('.slide')];
+let cur=0, auto=null;
+function show(i){ cur=(i+els.length)%els.length;
+  els.forEach((e,k)=>e.classList.toggle('on',k===cur));
+  document.getElementById('bar').style.width=((cur+1)/els.length*100)+'%'; }
+function fit(){ S.style.transform=`scale(${Math.min(innerWidth/1080, innerHeight/1920)})`; }
+addEventListener('resize',fit); fit(); show(0);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') show(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp') show(cur-1);
+  else if(e.key===' '){ e.preventDefault();
+    if(auto){clearInterval(auto);auto=null;} else auto=setInterval(()=>show(cur+1),4000); }
+  else if(e.key.toLowerCase()==='f') document.documentElement.requestFullscreen?.();
+});
+S.addEventListener('click',e=>show(cur + (e.clientY < innerHeight/2 ? -1 : 1)));
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "_lang": "neutral", "_name": "Language-neutral", "_tts": "eng",
+  "_설명": "화면에 글자를 최소로 쓰는 판. 영상 하나에 여러 언어 음성을 붙일 때 이것으로 녹화한다.",
+  "ui": {
+    "intro_kicker": "MATCH DATA",
+    "intro_title": "THIS WEEK<br>IN NUMBERS",
+    "outro_title": "SUBSCRIBE",
+    "round": "MD", "vs": "—",
+    "exp_goals": "xG",
+    "score_kicker": "SCORE · xG",
+    "verdict_even": "",
+    "verdict_lucky": "",
+    "rank_chip": "#{idx} · {pts} pts / {played}",
+    "xg_kicker": "CUMULATIVE xG",
+    "xg_title": "", "xg_axis": "xG", "xg_note": "",
+    "shot_kicker": "SHOT MAP · SIZE = xG",
+    "shot_title": "", "shot_attack": "→", "shot_goal": "GOAL",
+    "shot_count": "{n}",
+    "mom_kicker": "MOMENTUM / MIN",
+    "mom_title": "", "mom_half": "HT", "mom_note": "",
+    "stat_kicker": "KEY METRICS", "stat_title": "",
+    "tac_kicker": "AVERAGE POSITIONS", "tac_title": "", "tac_attack": "↑", "tac_note": "",
+    "rate_kicker": "TOP RATINGS", "rate_title": "",
+    "zone_left": "L", "zone_center": "C", "zone_right": "R",
+    "st_poss": "POSSESSION", "st_xg": "xG", "st_shots": "SHOTS",
+    "st_sot": "ON TARGET", "st_big": "BIG CHANCES", "st_box": "TOUCHES IN BOX",
+    "shorts_hook_tail": "", "shorts_score": "SCORE", "shorts_xg": "xG",
+    "shorts_even": "", "shorts_lucky": "",
+    "shorts_attack": "<b style=\"color:{hc}\">{home}</b> ↑ · <b style=\"color:{ac}\">{away}</b> ↓",
+    "shorts_cta": "FULL ANALYSIS<br>ON THE CHANNEL"
+  },
+  "leagues": {
+    "Premier League": "PREMIER LEAGUE", "LaLiga": "LALIGA", "Serie A": "SERIE A",
+    "Bundesliga": "BUNDESLIGA", "Ligue 1": "LIGUE 1"
+  },
+  "narration": {}
+}

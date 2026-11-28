@@ -10,7 +10,15 @@ import argparse, glob, json, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.typecast.ai/v1/text-to-speech"
-DEFAULT_VOICE = "tc_6af54d77f4d336c400d1370d"   # Jinheon (한국어 남성)
+
+# 언어별 기본 목소리. 바꾸려면 --voice 로 덮어쓰거나 여기를 고치세요.
+#   목록:  curl -s https://api.typecast.ai/v1/voices
+VOICES = {
+    "ko": ("tc_6af54d77f4d336c400d1370d", "kor"),   # Jinheon
+    "en": ("tc_6aebeb819569c33a9ae4d6bc", "eng"),   # Alistair
+    "es": ("tc_6ad958fa8cb18b4a0e13d864", "spa"),   # Alder
+}
+DEFAULT_VOICE = VOICES["ko"][0]
 
 
 def parse(md):
@@ -48,9 +56,9 @@ def parse(md):
     return out
 
 
-def say(text, voice, tries=3):
+def say(text, voice, tts_lang="kor", tries=3):
     body = json.dumps({
-        "voice_id": voice, "text": text, "model": "ssfm-v31", "language": "kor",
+        "voice_id": voice, "text": text, "model": "ssfm-v31", "language": tts_lang,
         "prompt": {"emotion_preset": "normal"},
         "output": {"volume": 100, "audio_pitch": 0, "audio_tempo": 1.0,
                    "audio_format": "mp3"},
@@ -70,7 +78,8 @@ def say(text, voice, tries=3):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("script", nargs="?")
-    ap.add_argument("--voice", default=DEFAULT_VOICE)
+    ap.add_argument("--voice", default=None, help="비우면 파일 이름의 언어에 맞춰 고릅니다")
+    ap.add_argument("--lang", default=None, help="ko / en / es (보통 파일 이름에서 알아냅니다)")
     ap.add_argument("--dry", action="store_true", help="읽을 텍스트만 확인")
     a = ap.parse_args()
 
@@ -86,12 +95,21 @@ def main():
     print(f"대본 {src}\n블록 {len(speak)}개\n")
 
     base = os.path.basename(src)
-    m_s = re.match(r"shorts-script-([\d-]+)-(\d+)\.md", base)
+    m_s = re.match(r"shorts-script-([\d-]+)-([a-z]+)-(\d+)\.md", base)
+    m_m = re.match(r"script-([\d-]+)-([a-z]+)\.md", base)
     if m_s:
-        out_dir = os.path.join(HERE, "dist", f"audio-{m_s.group(1)}-shorts{m_s.group(2)}")
+        code = a.lang or m_s.group(2)
+        out_dir = os.path.join(HERE, "dist", f"audio-{m_s.group(1)}-{code}-shorts{m_s.group(3)}")
+    elif m_m:
+        code = a.lang or m_m.group(2)
+        out_dir = os.path.join(HERE, "dist", f"audio-{m_m.group(1)}-{code}")
     else:
-        stamp = re.search(r"script-([\d-]+)", base)
-        out_dir = os.path.join(HERE, "dist", f"audio-{stamp.group(1) if stamp else 'latest'}")
+        code = a.lang or "ko"
+        out_dir = os.path.join(HERE, "dist", f"audio-{code}")
+    voice, tts_lang = VOICES.get(code, VOICES["ko"])
+    if a.voice:
+        voice = a.voice
+    print(f"언어 {code} · 목소리 {voice}")
 
     if a.dry:
         for t, x in blocks:
@@ -111,7 +129,7 @@ def main():
         if os.path.exists(path):
             print(f"  건너뜀 {safe}")
             continue
-        audio = say(text, a.voice)
+        audio = say(text, voice, tts_lang)
         open(path, "wb").write(audio)
         total += len(audio)
         print(f"  ✓ {safe}.mp3  ({len(audio)//1024}KB)  {text[:34]}…")

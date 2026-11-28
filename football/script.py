@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""수집한 데이터에서 영상 대본 초안을 만든다.
+"""수집한 데이터에서 영상 대본 초안을 만든다. (다국어)
 
-사용법:  python3 script.py [data/week-....json]
-결과:    dist/script-<날짜>.md   (슬라이드 번호가 붙은 내레이션 원고)
+사용법:  python3 script.py [data/week-....json] [--lang ko|en|es|all]
+결과:    dist/script-<날짜>-<언어>.md           본편 대본
+         dist/shorts-script-<날짜>-<언어>-N.md  Shorts 대본
 """
-import glob, json, os, re, sys
+import argparse, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from build_board import ko  # 팀 이름 한국어 변환 재사용
+from build_board import KO, load_lang, available_langs, team_name
 
-
-# ---- 한국어 조사 자동 교정 ----------------------------------------------
-_BATCHIM_CHARS = set("0136780lmnrLMNR")   # 숫자/영문의 받침 근사
+# ── 한국어 조사 ────────────────────────────────────────────
+_BATCHIM = set("0136780lmnrLMNR")
 
 
 def _has_batchim(w):
@@ -22,11 +22,10 @@ def _has_batchim(w):
     c = w[-1]
     if "가" <= c <= "힣":
         return (ord(c) - 0xAC00) % 28 != 0
-    return c in _BATCHIM_CHARS
+    return c in _BATCHIM
 
 
 def J(word, pair):
-    """pair 예: '은/는' → 받침 유무에 맞는 조사를 붙여 돌려준다."""
     a, b = pair.split("/")
     return f"{word}{a if _has_batchim(word) else b}"
 
@@ -38,26 +37,28 @@ if os.path.exists(_np):
               if not k.startswith("_")}
 
 
-def pn(name):
-    """선수 이름을 한글 표기로 바꾼다 (사전에 없으면 원문)."""
-    return _NAMES.get(name, name)
+def pn(name, lang):
+    """선수 이름: 한국어판만 사전에 있는 한글 표기로 바꾼다."""
+    if lang["_lang"] == "ko":
+        return _NAMES.get(name, name)
+    return name
 
 
+# ── 분석 ──────────────────────────────────────────────────
 def xg_of(m, side):
     tid = m["homeId"] if side == "home" else m["awayId"]
     return sum(s.get("expectedGoals") or 0 for s in m["shots"] if s["teamId"] == tid)
 
 
-def stat(m, key, idx):
+def stat(m, key, i):
     v = (m.get("stats") or {}).get(key)
     try:
-        return float(v[idx])
+        return float(v[i])
     except Exception:
         return None
 
 
 def best_window(mom, width=15):
-    """주도권이 가장 한쪽으로 쏠린 구간을 찾는다."""
     if not mom:
         return None
     vals = [p["value"] for p in mom]
@@ -66,271 +67,262 @@ def best_window(mom, width=15):
         s = sum(vals[i:i + width])
         if best is None or abs(s) > abs(best[1]):
             best = (i, s)
-    i, s = best
-    return {"start": i, "end": min(i + width, len(vals) - 1), "sum": s}
+    return {"start": best[0], "end": min(best[0] + width, len(vals) - 1), "sum": best[1]}
 
 
-def analyse(m):
+def analyse(m, lang):
+    N, U = lang["narration"], lang["ui"]
+    home, away = team_name(m["home"], lang), team_name(m["away"], lang)
     hx, ax = xg_of(m, "home"), xg_of(m, "away")
-    hg, ag = m["hg"], m["ag"]
-    home, away = ko(m["home"]), ko(m["away"])
-    a = {"home": home, "away": away, "hg": hg, "ag": ag, "hx": hx, "ax": ax,
-         "league": m["leagueKo"], "round": m.get("round")}
+    a = {"home": home, "away": away, "hg": m["hg"], "ag": m["ag"],
+         "hx": f"{hx:.2f}", "ax": f"{ax:.2f}", "_hx": hx, "_ax": ax,
+         "league": (lang.get("leagues") or {}).get(m.get("league"), m.get("leagueKo") or m.get("league")),
+         "home_gwa": J(home, "과/와"), "home_eun": J(home, "은/는"),
+         "away_eun": J(away, "은/는")}
 
-    # 스코어와 내용의 괴리
-    a["gap"] = (hg - ag) - (hx - ax)
+    a["_gap"] = (m["hg"] - m["ag"]) - (hx - ax)
+    a["gap"] = f"{abs(a['_gap']):.1f}"
+    lucky, unlucky = (home, away) if a["_gap"] > 0 else (away, home)
+    a.update(lucky=lucky, unlucky=unlucky, lucky_i=J(lucky, "이/가"))
 
     # 슈팅 질
-    for side, tid, key in (("h", m["homeId"], "home"), ("a", m["awayId"], "away")):
+    for tag, tid in (("h", m["homeId"]), ("a", m["awayId"])):
         sh = [s for s in m["shots"] if s["teamId"] == tid]
-        a[side + "_shots"] = len(sh)
-        a[side + "_perShot"] = (sum(s.get("expectedGoals") or 0 for s in sh) / len(sh)) if sh else 0
+        a[tag + "n"] = len(sh)
+        a["_" + tag + "per"] = (sum(s.get("expectedGoals") or 0 for s in sh) / len(sh)) if sh else 0
+    hi, lo = ((home, a["_hper"], a["hn"]), (away, a["_aper"], a["an"]))
+    if lo[1] > hi[1]:
+        hi, lo = lo, hi
+    a.update(hi=hi[0], hi_n=hi[2], hi_per=f"{hi[1]:.3f}", hi_eun=J(hi[0], "은/는"), hi_i=J(hi[0], "이/가"),
+             lo=lo[0], lo_n=lo[2], lo_per=f"{lo[1]:.3f}", lo_eun=J(lo[0], "은/는"))
 
-    # 주도권 구간
+    # 주도권
     w = best_window(m.get("momentum"))
     if w:
-        a["win_from"], a["win_to"] = w["start"], w["end"]
-        a["win_team"] = home if w["sum"] > 0 else away
+        win = home if w["sum"] > 0 else away
+        a.update({"from": w["start"], "to": w["end"], "win": win,
+                  "win_ieoss": J(win, "이었/였")})
 
-    # 최고 평점
+    # 순위
+    tb = {r["id"]: r for r in (m.get("table") or [])}
+    bits = []
+    for tid, nm in ((m["homeId"], home), (m["awayId"], away)):
+        r = tb.get(tid)
+        if r:
+            bits.append(N["rank_bit"].format(team=nm, team_eun=J(nm, "은/는"),
+                                             played=r["played"], pts=r["pts"], idx=r["idx"]))
+    a["rank_bits"] = bits
+
+    # 첫 골
+    gs = [s for s in m["shots"] if s["eventType"] == "Goal"]
+    if gs:
+        g = sorted(gs, key=lambda s: s["min"])[0]
+        a["g_min"] = g["min"]
+        a["g_player"] = pn(g["playerName"], lang)
+        a["g_team"] = home if g["teamId"] == m["homeId"] else away
+
+    # 전술
     lu = m.get("lineup") or {}
+    a["fh"] = (lu.get("homeTeam") or {}).get("formation")
+    a["fa"] = (lu.get("awayTeam") or {}).get("formation")
+    az = m.get("attackingZones") or {}
+    zs = []
+    for k, nm in (("home", home), ("away", away)):
+        zt = (az.get(k) or {}).get("total")
+        if zt:
+            side = max(("left", "center", "right"), key=lambda q: zt.get(q, 0))
+            zs.append((nm, N["z_" + side], zt.get(side, 0)))
+    a["zones"] = zs
+    runner = None
+    for k, nm in (("homeTeam", home), ("awayTeam", away)):
+        for p in (lu.get(k) or {}).get("starters", []):
+            if p.get("dist") and (runner is None or p["dist"] > runner[1]):
+                runner = (pn(p["name"], lang), p["dist"], nm)
+    a["runner"] = runner
+
+    # 평점
     best = None
     for k, nm in (("homeTeam", home), ("awayTeam", away)):
         for p in (lu.get(k) or {}).get("starters", []):
             if p.get("rating") and (best is None or p["rating"] > best[1]):
-                best = (p["name"], p["rating"], nm)
-    a["mvp"] = (pn(best[0]), best[1], best[2]) if best else None
+                best = (pn(p["name"], lang), p["rating"], nm)
+    a["mvp"] = best
 
-    # 격차가 가장 큰 지표
-    labels = {"BallPossesion": "점유율", "total_shots": "전체 슈팅",
-              "ShotsOnTarget": "유효 슈팅", "big_chance": "결정적 기회",
-              "touches_opp_box": "상대 박스 터치"}
+    # 지표 격차
+    labels = [("BallPossesion", U["st_poss"], "%"), ("total_shots", U["st_shots"], ""),
+              ("ShotsOnTarget", U["st_sot"], ""), ("big_chance", U["st_big"], ""),
+              ("touches_opp_box", U["st_box"], "")]
     gaps = []
-    for k, ko_ in labels.items():
-        x, y = stat(m, k, 0), stat(m, k, 1)
+    for key, nm, u in labels:
+        x, y = stat(m, key, 0), stat(m, key, 1)
         if x is None or y is None or (x + y) == 0:
             continue
-        gaps.append((abs(x - y) / (x + y), ko_, x, y))
+        gaps.append((abs(x - y) / (x + y), nm, x, y, u))
     gaps.sort(reverse=True)
-    a["topgap"] = gaps[0] if gaps else None
     a["gaps"] = gaps
-    # 리그 순위 맥락
-    tb = {r["id"]: r for r in (m.get("table") or [])}
-    a["rank"] = {}
-    for tid, nm in ((m["homeId"], home), (m["awayId"], away)):
-        r = tb.get(tid)
-        if r:
-            a["rank"][nm] = r
-
-    # 전술: 포메이션 + 공격 비중 + 최다 활동량
-    lu2 = m.get("lineup") or {}
-    a["form"] = {home: (lu2.get("homeTeam") or {}).get("formation"),
-                 away: (lu2.get("awayTeam") or {}).get("formation")}
-    az = m.get("attackingZones") or {}
-    a["zones"] = {}
-    for k, nm in (("home", home), ("away", away)):
-        z = (az.get(k) or {}).get("total")
-        if z:
-            side = max(("left", "center", "right"), key=lambda q: z.get(q, 0))
-            a["zones"][nm] = ({"left": "왼쪽", "center": "중앙", "right": "오른쪽"}[side],
-                              z.get(side, 0))
-    runner = None
-    for k, nm in (("homeTeam", home), ("awayTeam", away)):
-        for pl in (lu2.get(k) or {}).get("starters", []):
-            if pl.get("dist") and (runner is None or pl["dist"] > runner[1]):
-                runner = (pn(pl["name"]), pl["dist"], nm)
-    a["runner"] = runner
-
-    a["goals"] = [(pn(s["playerName"]), s["min"], home if s["teamId"] == m["homeId"] else away)
-                  for s in m["shots"] if s["eventType"] == "Goal"]
     return a
 
 
-def narrate(a, i):
-    """한 경기 분량의 내레이션."""
-    L, R = a["home"], a["away"]
-    out = []
-    P = out.append
+# ── 대본 ──────────────────────────────────────────────────
+def g(v):
+    """숫자를 보기 좋게 (12.0 → 12)."""
+    return f"{v:g}"
 
-    P(f"### {i}. {a['league']} · {L} {a['hg']}–{a['ag']} {R}\n")
 
-    P(f"**[스코어보드]**\n")
-    if abs(a["gap"]) < 0.8:
-        P(f"{J(L, '과/와')} {R}의 경기는 {a['hg']}대 {J(a['ag'], '으로/로')} 끝났습니다. "
-          f"기대득점은 {a['hx']:.2f} 대 {a['ax']:.2f}. "
-          f"스코어와 내용이 거의 일치한, 정직한 경기였습니다.\n")
-    else:
-        lucky, unlucky = (L, R) if a["gap"] > 0 else (R, L)
-        P(f"{L} {a['hg']}, {R} {a['ag']}. 하지만 기대득점을 보면 이야기가 달라집니다. "
-          f"{a['hx']:.2f} 대 {a['ax']:.2f}. "
-          f"내용상 {J(lucky, '이/가')} 약 {abs(a['gap']):.1f}골만큼 이득을 본 경기였습니다. "
-          f"{unlucky} 입장에서는 억울할 만한 숫자죠.\n")
+def narrate(a, lang, i):
+    N, U = lang["narration"], lang["ui"]
+    out, P = [], None
+    out.append(f"### {i}. {a['league']} · {a['home']} {a['hg']}–{a['ag']} {a['away']}\n")
 
-    if a["rank"]:
-        bits = []
-        for nm, r in a["rank"].items():
-            bits.append(f"{J(nm, '은/는')} {r['played']}경기 "
-                        f"{r['pts']}점으로 {r['idx']}위")
-        P("이 결과로 " + ", ".join(bits) + "가 됐습니다.\n")
+    def sec(key, text):
+        out.append(f"**[{N[key]}]**\n")
+        out.append(text + "\n")
 
-    P(f"**[xG 흐름]**\n")
-    if a["goals"]:
-        g = a["goals"][0]
-        P(f"흐름을 분 단위로 따라가 보겠습니다. 첫 골은 {g[1]}분, {g[2]}의 {g[0]}였습니다. ")
-    P(f"그래프에서 선이 수직으로 솟는 지점이 결정적 기회가 터진 순간입니다. "
-      f"최종 누적 기대득점은 {L} {a['hx']:.2f}, {R} {a['ax']:.2f}로 마무리됐습니다.\n")
+    body = N["score_even" if abs(a["_gap"]) < 0.8 else "score_lucky"].format(**a)
+    if a["rank_bits"]:
+        body += " " + N["rank"].format(bits=", ".join(a["rank_bits"]))
+    sec("sec_score", body)
 
-    P(f"**[슈팅 맵]**\n")
-    hi, lo = ((L, a["h_perShot"], a["h_shots"]), (R, a["a_perShot"], a["a_shots"]))
-    if lo[1] > hi[1]:
-        hi, lo = lo, hi
-    P(f"슈팅을 어디서 쐈는지 보면 차이가 분명합니다. "
-      f"{J(hi[0], '은/는')} {hi[2]}번 슛을 쐈고 한 번당 기대득점이 {hi[1]:.3f}, "
-      f"{J(lo[0], '은/는')} {lo[2]}번에 {lo[1]:.3f}였습니다. "
-      f"{J(hi[0], '이/가')} 더 좋은 자리에서 때렸다는 뜻입니다.\n")
+    xg = (N["xg_first"].format(min=a["g_min"], team=a["g_team"], player=a["g_player"]) + " "
+          if "g_min" in a else "") + N["xg_body"].format(**a)
+    sec("sec_xg", xg)
 
-    if a.get("win_team"):
-        P(f"**[경기 흐름]**\n")
-        P(f"주도권이 가장 크게 쏠린 구간은 {a['win_from']}분부터 {a['win_to']}분까지였습니다. "
-          f"이 15분 동안 경기를 지배한 쪽은 {J(a['win_team'], '이었/였')}습니다.\n")
+    sec("sec_shots", N["shots"].format(**a))
 
-    if a.get("topgap"):
-        _, name, x, y = a["topgap"]
-        P(f"**[핵심 지표]**\n")
-        u = "%" if name == "점유율" else ""
-        P(f"가장 벌어진 지표는 {name}입니다. {L} {x:g}{u}, {R} {y:g}{u}. "
-          f"{'전반적인 경기 지배력이 그대로 드러난 숫자입니다.' if name in ('점유율','상대 박스 터치') else '이 차이가 결과를 갈랐습니다.'}\n")
+    if "win" in a:
+        sec("sec_mom", N["momentum"].format(**a))
 
-    if a.get("form"):
-        P(f"**[전술 배치]**\n")
-        fh, fa = a["form"].get(L), a["form"].get(R)
-        if fh and fa:
-            P(f"{J(L, '은/는')} {fh}, {J(R, '은/는')} {fa}로 나왔습니다. ")
-        if len(a.get("zones", {})) == 2:
-            (n1_, z1), (n2_, z2) = list(a["zones"].items())
-            P(f"공격 루트를 보면 {J(n1_, '은/는')} {J(z1[0], '을/를')} {z1[1]}퍼센트, "
-              f"{J(n2_, '은/는')} {J(z2[0], '을/를')} {z2[1]}퍼센트 썼습니다. ")
-        if a.get("runner"):
-            rn, rd, rt_ = a["runner"]
-            P(f"가장 많이 뛴 선수는 {rt_}의 {rn}, {rd/1000:.1f}킬로미터였습니다.")
-        P("\n")
+    if a["gaps"]:
+        _, nm, x, y, u = a["gaps"][0]
+        tail = N["topstat_tail_dom"] if nm in (U["st_poss"], U["st_box"]) else N["topstat_tail_gen"]
+        sec("sec_stat", N["topstat"].format(name=nm, home=a["home"], away=a["away"],
+                                            x=g(x), y=g(y), u=u, tail=tail))
 
-    if a.get("mvp"):
+    if a["fh"] and a["fa"]:
+        tx = N["tactics_form"].format(home=a["home"], away=a["away"],
+                                      home_eun=a["home_eun"], away_eun=a["away_eun"],
+                                      fh=a["fh"], fa=a["fa"])
+        if len(a["zones"]) == 2:
+            (t1, z1, p1), (t2, z2, p2) = a["zones"]
+            tx += " " + N["tactics_zone"].format(
+                t1=t1, t2=t2, z1=z1, z2=z2, p1=p1, p2=p2,
+                t1_eun=J(t1, "은/는"), t2_eun=J(t2, "은/는"),
+                z1_eul=J(z1, "을/를"), z2_eul=J(z2, "을/를"))
+        if a["runner"]:
+            rn, rd, rt = a["runner"]
+            tx += " " + N["tactics_runner"].format(player=rn, team=rt, km=f"{rd/1000:.1f}")
+        sec("sec_tac", tx)
+
+    if a["mvp"]:
         nm, rt, tm = a["mvp"]
-        P(f"**[평점]**\n")
-        P(f"이 경기 최고 평점은 {tm}의 {nm}, {rt}점이었습니다.\n")
+        sec("sec_rate", N["rating"].format(player=nm, team=tm, rating=rt))
 
     return "\n".join(out)
 
 
-
-def shorts_narrate(a, m):
-    """Shorts 한 편(약 35초) 분량. 보드 슬라이드 5장과 순서가 같다."""
-    L, R = a["home"], a["away"]
+def shorts_narrate(a, m, lang):
+    N, U = lang["narration"], lang["ui"]
     out = []
-    P = out.append
 
-    # 1) 훅 — 가장 극적인 지표
-    st = m.get("stats") or {}
-    hook_line = None
-    used = None
-    bc = st.get("big_chance")
+    def sec(key, text):
+        out.append(f"**[{N[key]}]**\n")
+        out.append(text + "\n")
+
+    used, hook = None, None
+    bc = (m.get("stats") or {}).get("big_chance")
     if bc:
         x, y = float(bc[0]), float(bc[1])
         if abs(x - y) >= 4:
-            big, small = (L, R) if x > y else (R, L)
-            used = "결정적 기회"
-            hook_line = (f"결정적 기회 {bc[0]} 대 {bc[1]}. "
-                         f"{J(small, '은/는')} 거의 아무것도 못 만들었습니다.")
-    if hook_line is None and abs(a["hx"] - a["ax"]) > 2.4:
-        hook_line = (f"기대득점 {a['hx']:.2f} 대 {a['ax']:.2f}. "
-                     f"숫자만 봐도 경기가 보입니다.")
-    if hook_line is None and a.get("topgap"):
-        _, nm_, x_, y_ = a["topgap"]
-        u_ = "%" if nm_ == "점유율" else ""
-        used = nm_
-        hook_line = (f"{nm_} {x_:g}{u_} 대 {y_:g}{u_}. "
-                     f"이 한 줄에 경기가 들어 있습니다.")
-    if hook_line is None:
-        hook_line = "두 팀의 차이를 숫자로 30초 만에 정리합니다."
+            used = U["st_big"]
+            small = a["away"] if x > y else a["home"]
+            hook = N["s_hook_big"].format(league=a["league"], home=a["home"], away=a["away"],
+                                          x=bc[0], y=bc[1], small=small,
+                                          small_eun=J(small, "은/는"))
+    if hook is None and abs(a["_hx"] - a["_ax"]) > 2.4:
+        hook = N["s_hook_xg"].format(**a)
+    if hook is None and a["gaps"]:
+        _, nm, x, y, u = a["gaps"][0]
+        used = nm
+        hook = N["s_hook_gap"].format(league=a["league"], home=a["home"], away=a["away"],
+                                      name=nm, x=g(x), y=g(y), u=u)
+    sec("sec_hook", hook or a["league"])
 
-    P("**[훅]**\n")
-    P(f"{a['league']}, {L} 대 {R}. {hook_line}\n")
+    sec("sec_sscore", N["s_score_even" if abs(a["_gap"]) < 0.8 else "s_score_lucky"].format(**a))
+    sec("sec_sshots", N["s_shots"].format(home=a["home"], away=a["away"], hn=a["hn"], an=a["an"]))
 
-    P("**[스코어]**\n")
-    if abs(a["gap"]) < 0.8:
-        P(f"실제 결과는 {a['hg']}대 {a['ag']}. 내용과 결과가 일치했습니다.\n")
-    else:
-        lucky = L if a["gap"] > 0 else R
-        P(f"실제 결과는 {a['hg']}대 {a['ag']}. "
-          f"하지만 내용상 {J(lucky, '이/가')} {abs(a['gap']):.1f}골만큼 이득을 봤습니다.\n")
-
-    P("**[슈팅]**\n")
-    P(f"슈팅은 {L} {a['h_shots']}번, {R} {a['a_shots']}번. "
-      f"어느 쪽이 상대 골문을 두드렸는지 한눈에 보입니다.\n")
-
-    P("**[지표]**\n")
-    gaps = [g for g in (a.get("gaps") or []) if g[1] != used]
-    if gaps:
-        _, name, x, y = gaps[0]
-        u = "%" if name == "점유율" else ""
-        P(f"{name}{'은' if _has_batchim(name) else '는'} {x:g}{u} 대 {y:g}{u}. "
-          f"이 차이가 경기를 설명합니다.\n")
-    else:
-        P("세부 지표에서도 차이가 뚜렷했습니다.\n")
-
-    P("**[마무리]**\n")
-    P("전체 분석은 본편에서 확인하세요.\n")
+    rest = [x for x in a["gaps"] if x[1] != used]
+    if rest:
+        _, nm, x, y, u = rest[0]
+        sec("sec_sstat", N["s_stat"].format(name=nm, name_eun=J(nm, "은/는"),
+                                            x=g(x), y=g(y), u=u))
+    sec("sec_scta", N["s_cta"])
     return "\n".join(out)
 
 
-def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else None
-    if not src:
-        files = sorted(glob.glob(os.path.join(HERE, "data", "week-*.json")))
-        if not files:
-            sys.exit("데이터 파일이 없습니다. 먼저 python3 fetch.py 를 실행하세요.")
-        src = files[-1]
-    data = json.load(open(src, encoding="utf-8"))
-    ans = [analyse(m) for m in data["matches"]]
+def build_for_lang(data, lang, out_dir, stamp):
+    N = lang["narration"]
+    ans = [analyse(m, lang) for m in data["matches"]]
+    head = {"ko": "# 주간 빅매치 분석 — 내레이션 초안",
+            "en": "# Weekly Big Match Analysis — narration draft",
+            "es": "# Análisis semanal — borrador de narración"}.get(lang["_lang"], "# Narration draft")
+    hint = {"ko": "> 자동 생성 초안입니다. **당신의 해석을 넣는 것이 이 채널의 경쟁력**입니다.",
+            "en": "> Auto-generated draft. **Your own read is what makes the channel.**",
+            "es": "> Borrador automático. **Tu lectura propia es lo que diferencia al canal.**"
+            }.get(lang["_lang"], "")
 
-    md = ["# 주간 빅매치 분석 — 내레이션 초안\n",
-          "> 자동 생성 초안입니다. **당신의 의견과 해석을 넣는 것이 이 채널의 경쟁력**입니다.",
-          "> 숫자는 사실, 해석은 당신 몫. 아래 문장은 뼈대로만 쓰세요.\n",
-          "## 오프닝\n",
-          "이번 주 유럽 빅매치, 숫자로 다시 봅니다. 오늘 다룰 경기는 세 경기입니다. "
-          + ", ".join(f"{a['home']} {a['hg']}대 {a['ag']} {a['away']}" for a in ans) + ".\n"]
-
+    md = [head + "\n", hint + "\n", f"## {N['sec_open']}\n",
+          N["opening"].format(n=len(ans),
+                              list=", ".join(f"{x['home']} {x['hg']}–{x['ag']} {x['away']}" for x in ans)) + "\n"]
     for i, a in enumerate(ans, 1):
-        md.append(narrate(a, i))
-
-    md.append("## 클로징\n")
-    md.append("여기까지 이번 주 빅매치였습니다. "
-              "어느 경기가 가장 인상 깊으셨나요? 댓글로 남겨주세요. "
-              "다음 주에도 같은 시간에 돌아오겠습니다.\n")
+        md.append(narrate(a, lang, i))
+    md.append(f"## {N['sec_close']}\n")
+    md.append(N["closing"] + "\n")
 
     body = "\n".join(md)
-    # 분량 추정: 한국어 내레이션은 분당 약 330자
     chars = len(re.sub(r"[#*>\[\]\n]", "", body))
-    md.append(f"---\n\n*본문 {chars:,}자 · 예상 분량 약 {chars/330:.1f}분*\n")
+    # 실제 TTS 음성 길이를 재서 얻은 값 (언어마다 글자당 말하는 시간이 다르다)
+    per_min = {"ko": 562, "en": 754, "es": 799}.get(lang["_lang"], 700)
+    md.append(f"---\n\n*{chars:,} · ~{chars/per_min:.1f}min*\n")
     body = "\n".join(md)
+
+    out = os.path.join(out_dir, f"script-{stamp}-{lang['_lang']}.md")
+    open(out, "w", encoding="utf-8").write(body)
+    print(f"  ✓ {lang['_name']:16s} {os.path.basename(out)}  ({chars:,}자 · 약 {chars/per_min:.1f}분)")
+
+    for i, (a, m) in enumerate(zip(ans, data["matches"]), 1):
+        sb = f"# Shorts {i} — {a['home']} {a['hg']}–{a['ag']} {a['away']}\n\n" + shorts_narrate(a, m, lang)
+        sp = os.path.join(out_dir, f"shorts-script-{stamp}-{lang['_lang']}-{i}.md")
+        open(sp, "w", encoding="utf-8").write(sb)
+        sc = len(re.sub(r"[#*>\[\]\n]", "", sb))
+        print(f"      Shorts {i}  {os.path.basename(sp)}  ({sc}자 · 약 {sc/per_min*60:.0f}초)")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("data", nargs="?")
+    ap.add_argument("--lang", default="ko", help="ko / en / es / all")
+    a = ap.parse_args()
+
+    src = a.data
+    if not src:
+        f = sorted(glob.glob(os.path.join(HERE, "data", "week-*.json")))
+        if not f:
+            sys.exit("데이터가 없습니다. 먼저 python3 fetch.py 를 실행하세요.")
+        src = f[-1]
+    data = json.load(open(src, encoding="utf-8"))
 
     out_dir = os.path.join(HERE, "dist")
     os.makedirs(out_dir, exist_ok=True)
-    stamp = re.search(r"week-([\d-]+)", os.path.basename(src))
-    out = os.path.join(out_dir, f"script-{stamp.group(1) if stamp else 'latest'}.md")
-    open(out, "w", encoding="utf-8").write(body)
-    print(f"대본 → {out}")
-    print(f"      {chars:,}자 · 약 {chars/330:.1f}분")
+    st = re.search(r"week-([\d-]+)", os.path.basename(src))
+    stamp = st.group(1) if st else "latest"
 
-    # Shorts 대본 (경기당 한 편)
-    for i, (a, m) in enumerate(zip(ans, data["matches"]), 1):
-        sb = [f"# Shorts {i} — {a['home']} {a['hg']}–{a['ag']} {a['away']}\n",
-              shorts_narrate(a, m)]
-        sp = os.path.join(out_dir, f"shorts-script-{stamp.group(1) if stamp else 'latest'}-{i}.md")
-        open(sp, "w", encoding="utf-8").write("\n".join(sb))
-        sc = len(re.sub(r"[#*>\[\]\n]", "", "\n".join(sb)))
-        print(f"Shorts {i} → {sp}  ({sc}자 · 약 {sc/330*60:.0f}초)")
+    codes = [c for c in available_langs() if c != "neutral"] if a.lang == "all" else [a.lang]
+    print(f"데이터  {src}\n")
+    for c in codes:
+        lang = load_lang(c)
+        if not lang.get("narration"):
+            continue
+        build_for_lang(data, lang, out_dir, stamp)
 
 
 if __name__ == "__main__":
