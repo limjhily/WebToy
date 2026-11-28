@@ -42,7 +42,9 @@ def main():
             m.pop(k, None)
         payload = json.dumps(m, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         out = os.path.join(out_dir, f"shorts-{stamp}-{i}.html")
-        open(out, "w", encoding="utf-8").write(tpl.replace("__DATA__", payload))
+        title = f"Shorts {m['home']} {m['hg']}-{m['ag']} {m['away']}"
+        open(out, "w", encoding="utf-8").write(
+            tpl.replace("__TITLE__", title).replace("__DATA__", payload))
         made.append((out, f"{m['home']} {m['hg']}-{m['ag']} {m['away']}"))
 
     for path, label in made:
