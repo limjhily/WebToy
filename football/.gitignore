@@ -1,2 +1,4 @@
 dist/audio-*/
 __pycache__/
+dist/frames/
+dist/*.mp4
