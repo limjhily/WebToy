@@ -187,3 +187,15 @@ curl -s https://api.typecast.ai/v1/voices   # 목소리 목록
 홈팀 파랑 `#338ced`, 원정팀 주황 `#d28e05` 두 가지만 씁니다.
 색각 이상이 있는 시청자도 구분할 수 있도록 검증된 조합입니다 (구분도 ΔE 28.4).
 바꾸려면 두 색이 충분히 구분되는지 꼭 확인하세요.
+
+## 영상 파일 만들기 (render.py → video.py)
+
+```bash
+python3 render.py dist/board-2026-11-28-ko.html      # 화면을 PNG로 캡처
+python3 video.py  dist/frames/board-2026-11-28-ko --langs ko
+```
+
+`render.py` 는 슬라이드마다 등장 애니메이션 1.2초(20장)와 정지 화면 1장을 찍습니다.
+`video.py` 는 그 프레임을 음성 길이에 맞춰 늘려 mp4로 인코딩합니다.
+`--langs ko,en,es` 로 주면 **오디오 트랙 3개가 들어간 mp4 한 개**가 나옵니다(언어 중립 보드에 쓰세요).
+Shorts 는 `--audio dist/audio-<날짜>-ko-shorts1 --gap 0.35` 를 붙입니다.
