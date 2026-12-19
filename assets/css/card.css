@@ -249,3 +249,109 @@ body.card-body.is-open{overflow-y:auto;overflow-x:hidden}
 .oops{text-align:center;max-width:340px}
 .oops h1{font-size:22px;margin:14px 0 8px}
 .oops p{color:var(--t-ink-soft);font-size:14.5px;margin:0 0 22px}
+
+/* ═══════════════════════════════════════════
+   인스타그램 트렌드에서 가져온 연출 5종
+   ═══════════════════════════════════════════ */
+
+/* ── 템플릿 7 · 마음 영수증 ─────────────── */
+.rcpt{position:relative;width:74%;height:86%;z-index:1;display:flex;flex-direction:column;align-items:center}
+.rcpt .printer{order:-1;position:relative;width:100%;height:26%;border-radius:16px 16px 10px 10px;z-index:2;
+  background:linear-gradient(170deg,color-mix(in srgb,var(--t-ink) 78%,var(--t-accent)),color-mix(in srgb,var(--t-ink) 94%,#000));
+  box-shadow:0 14px 30px var(--t-glow),inset 0 1px 0 rgba(255,255,255,.18)}
+.rcpt .slot{position:absolute;left:12%;right:12%;bottom:14%;height:7px;border-radius:99px;background:rgba(0,0,0,.6)}
+.rcpt .led{position:absolute;right:11%;top:22%;width:8px;height:8px;border-radius:50%;
+  background:var(--t-sparkle);box-shadow:0 0 10px var(--t-sparkle);animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.rcpt .feed{width:76%;flex:1;overflow:hidden;margin-top:-10px}
+.rcpt .slip{padding:22px 14px 26px;background:#fffefb;color:#23202a;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;
+  transform:translateY(-92%);transition:transform 1s cubic-bezier(.3,.7,.3,1);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
+               conic-gradient(from -45deg at 50% 0,#000 90deg,transparent 0) bottom/14px 9px repeat-x;
+          mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
+               conic-gradient(from -45deg at 50% 0,#000 90deg,transparent 0) bottom/14px 9px repeat-x}
+.rcpt .slip b{display:block;text-align:center;letter-spacing:.2em;font-size:12.5px;
+  padding-bottom:9px;margin-bottom:9px;border-bottom:1px dashed rgba(0,0,0,.3)}
+.rcpt .slip p{margin:0 0 5px;display:flex;justify-content:space-between}
+.rcpt .slip .sum{margin-top:9px;padding-top:9px;border-top:1px dashed rgba(0,0,0,.3);font-weight:700}
+.rcpt .slip .bar{display:block;height:22px;margin-top:12px;
+  background:repeating-linear-gradient(90deg,#23202a 0 2px,transparent 2px 4px,#23202a 4px 7px,transparent 7px 9px)}
+.scene.is-open .rcpt .slip{transform:none}
+.scene.is-open .rcpt .led{animation-duration:.25s}
+.scene:not(.is-open) .rcpt .printer{animation:giftIdle 3s var(--ease) infinite}
+
+/* ── 템플릿 8 · 스토리 넘기기 ───────────── */
+.story{position:relative;width:64%;height:96%;border-radius:22px;overflow:hidden;z-index:1;
+  background:linear-gradient(165deg,var(--t-accent) 0%,color-mix(in srgb,var(--t-accent) 55%,#000) 100%);
+  box-shadow:0 18px 36px var(--t-glow),inset 0 0 0 1px rgba(255,255,255,.16);color:#fff}
+.story .bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px}
+.story .bars i{flex:1;height:3px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}
+.story .bars i::after{content:'';position:absolute;inset:0;background:#fff;transform:scaleX(0);
+  transform-origin:0 50%;transition:transform .35s var(--ease)}
+.story .bars i.on::after{transform:scaleX(1)}
+.story .slides{position:absolute;inset:0;display:grid;place-items:center;padding:0 16px}
+.story .slides p{grid-area:1/1;margin:0;font-size:21px;font-weight:780;line-height:1.35;letter-spacing:-.03em;
+  text-align:center;word-break:keep-all;opacity:0;transform:translateY(14px) scale(.96);
+  transition:opacity .35s var(--ease),transform .45s var(--ease-back)}
+.story .slides p.on{opacity:1;transform:none}
+.story .next{position:absolute;right:14px;bottom:14px;font-size:11.5px;font-weight:650;opacity:.75;
+  animation:pulse 1.8s var(--ease) infinite}
+.scene.is-open .story{transform:scale(1.06);opacity:0;transition:all .4s var(--ease)}
+
+/* ── 템플릿 9 · 투표 스티커 ─────────────── */
+.poll{position:relative;width:88%;padding:20px 16px 16px;border-radius:22px;z-index:1;
+  background:var(--t-paper);box-shadow:0 16px 34px var(--t-glow),inset 0 0 0 1px color-mix(in srgb,var(--t-ink) 8%,transparent);
+  display:flex;flex-direction:column;gap:9px;transform:rotate(-2.5deg)}
+.poll .q{font-size:17px;font-weight:780;letter-spacing:-.03em;text-align:center;margin-bottom:5px;color:var(--t-ink)}
+.poll .opt{position:relative;display:flex;align-items:center;justify-content:space-between;height:46px;
+  padding:0 16px;border-radius:13px;overflow:hidden;font-size:14.5px;font-weight:680;color:var(--t-ink);
+  background:color-mix(in srgb,var(--t-ink) 7%,transparent);transition:transform .15s var(--ease)}
+.poll .opt:active{transform:scale(.97)}
+.poll .opt i{position:absolute;inset:0;width:var(--w,0%);background:var(--t-accent-2);
+  transition:width .7s var(--ease)}
+.poll .opt.mine i{background:linear-gradient(90deg,var(--t-accent),color-mix(in srgb,var(--t-accent) 76%,#fff))}
+.poll .opt em,.poll .opt u{position:relative;font-style:normal;text-decoration:none}
+.poll .opt u{opacity:0;font-variant-numeric:tabular-nums;transition:opacity .3s .2s}
+.poll.voted .opt u{opacity:1}
+.poll.voted .opt.mine{color:#fff}
+.scene:not(.is-open) .poll:not(.voted){animation:pollIdle 3s var(--ease) infinite}
+@keyframes pollIdle{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(-1deg) translateY(-6px)}}
+
+/* ── 템플릿 10 · 확대해서 보기 ──────────── */
+.zoom{--p:0;position:relative;width:78%;aspect-ratio:1;z-index:1;display:grid;place-items:center;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zoom .ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.zoom .ring circle{fill:none;stroke-width:3}
+.zoom .track{stroke:color-mix(in srgb,var(--t-ink) 10%,transparent)}
+.zoom .prog{stroke:var(--t-accent);stroke-linecap:round;stroke-dasharray:289;
+  stroke-dashoffset:calc(289 * (1 - var(--p)))}
+.zoom .lens{width:84%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.9),transparent 46%),var(--t-paper);
+  box-shadow:0 16px 34px var(--t-glow),inset 0 0 0 1px color-mix(in srgb,var(--t-ink) 8%,transparent)}
+.zoom .tiny{font-size:92px;line-height:1;transform:scale(calc(.07 + var(--p) * .93));
+  filter:blur(calc((1 - var(--p)) * 1.2px))}
+.scene.is-open .zoom{transform:scale(1.25);opacity:0;transition:all .45s var(--ease)}
+
+/* ── 템플릿 11 · 하찮은 트리 ────────────── */
+.tree{position:relative;width:46%;height:74%;z-index:1;margin-top:10%}
+.tree .leaf{position:absolute;left:50%;transform:translateX(-50%);clip-path:polygon(50% 0,100% 100%,0 100%);
+  background:linear-gradient(170deg,color-mix(in srgb,var(--t-accent) 80%,#fff),color-mix(in srgb,var(--t-accent) 82%,#000))}
+.tree .l1{top:6%;width:62%;height:36%}
+.tree .l2{top:26%;width:92%;height:44%}
+.tree .trunk{position:absolute;left:50%;top:68%;width:12%;height:12%;transform:translateX(-50%);
+  background:#8a5a3c;border-radius:2px}
+.tree .pot{position:absolute;left:50%;top:78%;width:42%;height:20%;transform:translateX(-50%);
+  background:linear-gradient(180deg,#d9825b,#b9603c);clip-path:polygon(0 0,100% 0,84% 100%,16% 100%);border-radius:3px}
+.tree .star{position:absolute;left:50%;top:-7%;transform:translateX(-50%);font-style:normal;font-size:26px;line-height:1;
+  color:color-mix(in srgb,var(--t-ink) 22%,transparent);z-index:2;transition:all .4s var(--ease-back)}
+.tree .star.lit{color:#ffd54a;text-shadow:0 0 18px #ffd54a,0 0 40px rgba(255,213,74,.7);
+  transform:translateX(-50%) scale(1.3) rotate(18deg)}
+.tree .orn{position:absolute;width:13px;height:13px;border-radius:50%;z-index:2;
+  background:color-mix(in srgb,var(--t-ink) 26%,transparent);transition:all .35s var(--ease-back)}
+.tree .o1{left:44%;top:30%}.tree .o2{left:26%;top:54%}.tree .o3{left:62%;top:50%}
+.tree .orn.lit{transform:scale(1.35)}
+.tree .o1.lit{background:#ff5d73;box-shadow:0 0 14px 3px rgba(255,93,115,.8)}
+.tree .o2.lit{background:#ffd54a;box-shadow:0 0 14px 3px rgba(255,213,74,.8)}
+.tree .o3.lit{background:#6ec8ff;box-shadow:0 0 14px 3px rgba(110,200,255,.8)}
+.scene:not(.is-open) .tree{animation:giftIdle 3.2s var(--ease) infinite}

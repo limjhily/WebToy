@@ -35,7 +35,7 @@
     $('tplGrid').innerHTML = T.TEMPLATES.map(t => `
       <button type="button" class="tpl" data-id="${t.id}" aria-pressed="false">
         <span class="emo">${t.emoji}</span>
-        <b>${t.name}</b><span>${t.desc}</span>
+        <b>${t.name}${t.tag ? `<em class="tag">${t.tag}</em>` : ''}</b><span>${t.desc}</span>
       </button>`).join('');
     $('tplGrid').addEventListener('click', e => {
       const b = e.target.closest('.tpl');

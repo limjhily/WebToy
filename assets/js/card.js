@@ -82,7 +82,7 @@
         body.classList.add('is-open');
         window.Confetti.celebrate(themeColors());
       }, 460);
-    }, { emoji: tpl.emoji });
+    }, { emoji: tpl.emoji, to });
   }
 
   window.CardApp = { boot };

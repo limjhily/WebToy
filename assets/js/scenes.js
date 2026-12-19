@@ -33,10 +33,123 @@
         <div class="star">✨</div>
         <div class="half l"></div><div class="half r"></div>
         <div class="rail"></div>
+      </div>`,
+    receipt: `<div class="rcpt">
+        <div class="feed"><div class="slip">
+          <b>THANK YOU</b>
+          <p><span>마음</span><span>1</span></p>
+          <p><span>진심</span><span>100%</span></p>
+          <p class="sum"><span>TOTAL</span><span>♥</span></p>
+          <i class="bar"></i>
+        </div></div>
+        <div class="printer"><span class="slot"></span><i class="led"></i></div>
+      </div>`,
+    story: `<div class="story">
+        <div class="bars"><i></i><i></i><i></i></div>
+        <div class="slides">
+          <p data-i="0"></p><p data-i="1">전하고 싶은 말이</p><p data-i="2">있어요 💌</p>
+        </div>
+        <span class="next">탭 ›</span>
+      </div>`,
+    poll: `<div class="poll">
+        <b class="q">카드, 열어볼까요?</b>
+        <span class="opt" data-pct="50"><i></i><em>좋아요</em><u></u></span>
+        <span class="opt" data-pct="50"><i></i><em>당연하죠</em><u></u></span>
+      </div>`,
+    zoom: `<div class="zoom">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="track" cx="50" cy="50" r="46"/><circle class="prog" cx="50" cy="50" r="46"/>
+        </svg>
+        <div class="lens"><span class="tiny">💌</span></div>
+      </div>`,
+    tree: `<div class="tree">
+        <i class="star">★</i>
+        <div class="leaf l1"></div><div class="leaf l2"></div>
+        <u class="orn o1"></u><u class="orn o2"></u><u class="orn o3"></u>
+        <div class="trunk"></div><div class="pot"></div>
       </div>`
   };
 
-  const SOUND = { giftbox:'pop', envelope:'up', cake:'down', scratch:'up', balloon:'pop', curtain:'up' };
+  const SOUND = { giftbox:'pop', envelope:'up', cake:'down', scratch:'up', balloon:'pop', curtain:'up',
+                  receipt:'up', story:'up', poll:'pop', zoom:'up', tree:'up' };
+
+  const blip = k => { try { g.BGM && g.BGM.blip(k); } catch (e) {} };
+  const onKey = (el, fn) => el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
+  });
+
+  /* 스토리: 탭할 때마다 한 장씩 넘어가고, 마지막 장 다음에 열린다 */
+  function initStory(el, open, opt) {
+    const slides = el.querySelectorAll('.slides p'), bars = el.querySelectorAll('.bars i');
+    slides[0].textContent = opt && opt.to ? `${opt.to}에게` : '잠깐만요';
+    let i = 0;
+    const show = () => {
+      slides.forEach((p, n) => p.classList.toggle('on', n === i));
+      bars.forEach((b, n) => b.classList.toggle('on', n <= i));
+    };
+    const next = () => {
+      if (i >= slides.length - 1) return open();
+      i++; show(); blip('up');
+    };
+    show();
+    el.addEventListener('click', next);
+    onKey(el, next);
+  }
+
+  /* 투표 스티커: 하나를 고르면 결과 막대가 차오른 뒤 열린다 */
+  function initPoll(el, open) {
+    let done = false;
+    const pick = opt => {
+      if (done) return;
+      done = true;
+      const opts = el.querySelectorAll('.opt');
+      opts.forEach(o => {
+        const mine = o === opt;
+        o.classList.toggle('mine', mine);
+        o.style.setProperty('--w', (mine ? 100 : 0) + '%');
+        o.querySelector('u').textContent = mine ? '100%' : '0%';
+      });
+      el.querySelector('.poll').classList.add('voted');
+      blip('pop');
+      setTimeout(open, 850);
+    };
+    el.addEventListener('click', e => pick(e.target.closest('.opt') || el.querySelector('.opt')));
+    onKey(el, () => pick(el.querySelector('.opt')));
+  }
+
+  /* 확대: 누르고 있는 동안 커지고, 손을 떼면 다시 작아진다 */
+  function initZoom(el, open) {
+    const box = el.querySelector('.zoom');
+    let p = 0, holding = false, done = false, raf = null, last = 0;
+    const frame = t => {
+      const dt = Math.min(50, t - (last || t)); last = t;
+      p = Math.max(0, Math.min(1, p + (holding ? dt / 1300 : -dt / 500)));
+      box.style.setProperty('--p', p.toFixed(3));
+      if (p >= 1 && !done) { done = true; raf = null; return open(); }
+      raf = (holding || p > 0) ? requestAnimationFrame(frame) : null;
+    };
+    const kick = () => { last = 0; if (!raf) raf = requestAnimationFrame(frame); };
+    el.addEventListener('pointerdown', e => { if (done) return; holding = true; kick(); e.preventDefault(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n =>
+      el.addEventListener(n, () => { holding = false; }));
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    onKey(el, open);
+  }
+
+  /* 트리: 탭할 때마다 장식이 하나씩 켜지고, 별까지 켜지면 열린다 */
+  function initTree(el, open) {
+    const lights = [...el.querySelectorAll('.orn'), el.querySelector('.star')];
+    let n = 0;
+    const tap = () => {
+      if (n >= lights.length) return;
+      lights[n++].classList.add('lit');
+      if (n >= lights.length) setTimeout(open, 520); else blip('up');
+    };
+    el.addEventListener('click', tap);
+    onKey(el, tap);
+  }
+
+  const INIT = { story: initStory, poll: initPoll, zoom: initZoom, tree: initTree };
 
   /* 스크래치 카드: 은박을 문질러 지우는 캔버스 */
   function initScratch(root, done) {
@@ -113,18 +226,19 @@
       if (opened) return;
       opened = true;
       el.classList.add('is-open');
-      try { g.BGM && g.BGM.blip(SOUND[id]); } catch (e) {}
-      if (onOpen) onOpen();
+      blip(SOUND[id]);
+      // 영수증은 종이가 다 나올 때까지 잠깐 보여준 뒤 넘어간다
+      if (onOpen) setTimeout(onOpen, id === 'receipt' ? 900 : 0);
     }
 
     if (id === 'scratch') {
       if (opt && opt.emoji) el.querySelector('.under span').textContent = opt.emoji;
       initScratch(el, open);
+    } else if (INIT[id]) {
+      INIT[id](el, open, opt);
     } else {
       el.addEventListener('click', open);
-      el.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
-      });
+      onKey(el, open);
     }
     return { open, isOpen: () => opened };
   }
