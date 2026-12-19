@@ -1,2 +1,4 @@
 /* 카택스 전용: 공용 base.css 위에 브랜드 색만 덮어씁니다. */
 :root{--brand:#0f766e;--brand-2:#0b5750}
+.cmp{background:#e9f5f3;border-radius:10px;padding:12px 14px;margin:12px 0 0;font-size:15px;line-height:1.7}
+.cmp b{color:var(--brand-2)}

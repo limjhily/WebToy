@@ -1,2 +1,10 @@
 /* 월급계산소 전용: 공용 base.css 위에 브랜드 색만 덮어씁니다. */
 :root{--brand:#2456e6;--brand-2:#1a3fb0}
+/* 기준연도 전환 버튼과 미확정 안내 */
+.year-switch{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:14px;color:#556}
+.year-switch button{border:1px solid #cfd6e4;background:#fff;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700;color:#445;cursor:pointer}
+.year-switch button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pending{background:#fff8e6;border:1px solid #f2d48a;border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:14px;line-height:1.6;color:#5c4400}
+.pending ul{margin:6px 0 0;padding-left:18px}
+.cmp{background:#eef3ff;border-radius:10px;padding:12px 14px;margin:12px 0 0;font-size:15px;line-height:1.6}
+.cmp b{color:var(--brand-2)}

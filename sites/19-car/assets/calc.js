@@ -12,15 +12,16 @@ function carTax(cc, age, isEv){
   return { base, relief, taxed, edu, total, prepay: Math.floor(total * (1 - R.carTax.prepay) / 10) * 10 };
 }
 // 취득세: 과세표준(부가세 제외) × 세율, 경차·전기차 감면 반영
-function acqTax(price, type, vatIncluded){
+function acqTax(price, type, vatIncluded, evExempt){
   const A = R.acquisition;
   const taxBase = Math.floor((vatIncluded ? price / 1.1 : price));
-  const rates = { car: A.car, light: A.light, vanTruck: A.vanTruck, business: A.business, ev: A.car };
+  const rates = { car: A.car, light: A.light, vanTruck: A.vanTruck, business: A.business, ev: A.car, hydrogen: A.car };
   const rate = rates[type];
   const gross = Math.floor(taxBase * rate / 10) * 10;
   let exempt = 0;
   if(type === 'light') exempt = Math.min(gross, A.lightExempt);
-  if(type === 'ev') exempt = Math.min(gross, A.evExempt);
+  if(type === 'ev') exempt = Math.min(gross, evExempt == null ? A.evExempt : evExempt);
+  if(type === 'hydrogen') exempt = Math.min(gross, A.evExempt); // 수소차 감면은 2027.12.31까지
   return { taxBase, rate, gross, exempt, total: gross - exempt };
 }
 // 연료비: 월 주행거리 ÷ 연비 × 단가

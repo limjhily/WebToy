@@ -35,3 +35,5 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}th,td{pad
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px;background:#fff}footer a{color:var(--muted);margin-right:12px}
 .prose p{margin:0 0 12px}.prose ul{padding-left:20px}.prose li{margin:4px 0}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2130;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+/* hidden 속성이 .field 등의 display 규칙에 덮이지 않도록 */
+[hidden]{display:none!important}

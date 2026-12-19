@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>실업급여 계산기 2026 — 1일 구직급여·총 수령액·지급일수 | 월급계산소</title>
-<meta name="description" content="2026년 상한 68,100원·하한 66,048원 기준으로 실업급여 예상 수령액을 계산합니다. 소정급여일수 표와 수급 조건 FAQ 포함.">
+<title>실업급여 계산기 2027 — 하한액 68,480원 반영, 총 수령액·지급일수 | 월급계산소</title>
+<meta name="description" content="2027년 하한 68,480원(2026년 상한 68,100원·하한 66,048원) 기준으로 실업급여 예상 수령액을 계산합니다. 소정급여일수 표와 수급 조건 FAQ 포함.">
 <link rel="canonical" href="https://YOUR-DOMAIN.com/unemployment.html">
-<meta property="og:title" content="실업급여 계산기 2026 — 1일 구직급여·총 수령액·지급일수">
-<meta property="og:description" content="2026년 상한 68,100원·하한 66,048원 기준으로 실업급여 예상 수령액을 계산합니다. 소정급여일수 표와 수급 조건 FAQ 포함.">
+<meta property="og:title" content="실업급여 계산기 2027 — 하한액 68,480원 반영, 총 수령액·지급일수">
+<meta property="og:description" content="2027년 하한 68,480원(2026년 상한 68,100원·하한 66,048원) 기준으로 실업급여 예상 수령액을 계산합니다. 소정급여일수 표와 수급 조건 FAQ 포함.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="/assets/shared/base.css">
 <link rel="stylesheet" href="/assets/site.css">
@@ -18,8 +18,9 @@
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="/">월급<span>계산소</span></a><nav class="main"><a href="/salary.html">연봉 실수령액</a><a href="/insurance.html">4대보험</a><a href="/severance.html">퇴직금</a><a href="/unemployment.html">실업급여</a><a href="/hourly.html">시급·주휴수당</a><a href="/annual-leave.html">연차</a></nav></div></header>
 <main><div class="wrap">
-<h1>실업급여 계산기 (2026)</h1>
+<h1>실업급여 계산기 (<span class="yr">2027</span>)</h1>
 <p class="lead">퇴직 전 3개월 급여, 나이, 고용보험 가입기간을 넣으면 1일 구직급여와 총 예상 수령액을 계산합니다.</p>
+<div data-year-switch data-notes="unemployment"></div>
 <div class="card"><form class="calc" id="f" onsubmit="return false">
 <div class="row">
 <div class="field"><label>퇴직 전 3개월 급여 총액 <small>(세전)</small></label><input name="pay3" id="pay3" data-comma placeholder="예: 9,000,000"></div>
@@ -39,7 +40,13 @@
 <div class="ad-slot">광고 영역 (승인 후 삽입)</div>
 <section class="card prose">
 <h2>실업급여(구직급여) 계산 방식</h2>
-<p><b>1일 구직급여 = 퇴직 전 3개월 1일 평균임금 × 60%</b>. 단 2026년 기준 <b>상한 68,100원, 하한 66,048원</b>(최저시급 10,320원 × 80% × 8시간)이 적용됩니다. 하한과 상한 차이가 2,000원 남짓이라 월급 340만 원 이하라면 거의 모두 하한액(월 약 198만 원)을 받게 됩니다.</p>
+<p><b>1일 구직급여 = 퇴직 전 3개월 1일 평균임금 × 60%</b>. 여기에 상한과 하한이 적용됩니다. 하한액은 최저임금에 연동되어(최저시급 × 80% × 8시간) 매년 오르고, 상한액은 시행령으로 따로 정합니다.</p>
+<div class="tbl-wrap"><table><thead><tr><th>구분</th><th class="num">2026년</th><th class="num">2027년</th></tr></thead><tbody>
+<tr><td>하한액 (1일)</td><td class="num">66,048원</td><td class="num"><b>68,480원</b></td></tr>
+<tr><td>상한액 (1일)</td><td class="num">68,100원</td><td class="num">68,100원 <small>(개정 추진 중)</small></td></tr>
+<tr><td>월 환산 (30일)</td><td class="num">약 198만~204만 원</td><td class="num">약 205만 원</td></tr>
+</tbody></table></div>
+<p>2027년에는 최저임금이 10,700원으로 올라 <b>하한액(68,480원)이 상한액(68,100원)보다 높아집니다.</b> 이 경우 현행 규정으로는 하한액이 적용되어, 급여 수준과 관계없이 모두 1일 68,480원을 받습니다. 정부는 상한액을 하한액의 103%(약 70,530원)로 연동하고 지급 방식을 주 6일 기준으로 바꾸는 개편을 추진 중이지만, 아직 법령이 확정되지 않았습니다. 확정되면 이 계산기에 반영합니다.</p>
 <p>받는 기간(소정급여일수)은 나이와 가입기간으로 정해집니다.</p>
 <div class="tbl-wrap"><table><thead><tr><th>가입기간</th><th class="num">50세 미만</th><th class="num">50세 이상·장애인</th></tr></thead><tbody>
 <tr><td>1년 미만</td><td class="num">120일</td><td class="num">120일</td></tr><tr><td>1~3년</td><td class="num">150일</td><td class="num">180일</td></tr><tr><td>3~5년</td><td class="num">180일</td><td class="num">210일</td></tr><tr><td>5~10년</td><td class="num">210일</td><td class="num">240일</td></tr><tr><td>10년 이상</td><td class="num">240일</td><td class="num">270일</td></tr></tbody></table></div>
@@ -53,7 +60,7 @@
 <script>
 (function(){const f=document.getElementById('f');loadState(f);const U=RATES.unemployment;
 function run(){const pay=num(f.pay3);if(!pay)return;let d3=91;if(f.end.value){const e=new Date(f.end.value),s=new Date(e);s.setMonth(s.getMonth()-3);d3=Math.round((e-s)/864e5);}
-const avg=pay/d3;let daily=avg*U.rate;const capped=daily>U.dailyMax?'상한 적용':daily<U.dailyMin?'하한 적용':'';daily=Math.min(U.dailyMax,Math.max(U.dailyMin,daily));daily=Math.floor(daily);
+const avg=pay/d3;let daily=avg*U.rate;const raw=daily;daily=Math.floor(Math.max(U.dailyMin,Math.min(U.dailyMax,daily)));const capped=daily===U.dailyMin&&raw!==daily?'하한 적용':raw>U.dailyMax?'상한 적용':'';
 const days=RATES.unemploymentDays[f.age.value][Number(f.tenure.value)];const total=daily*days;
 document.getElementById('out').textContent=won(total);
 document.getElementById('tb').innerHTML=`<tr><td>1일 평균임금</td><td class="num">${won(avg)}</td></tr><tr><td>1일 구직급여 ${capped?'('+capped+')':''}</td><td class="num">${won(daily)}</td></tr><tr><td>소정급여일수</td><td class="num">${days}일</td></tr><tr><td>월 환산(30일)</td><td class="num">${won(daily*30)}</td></tr>`;

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>4대보험 계산기 2026 — 국민연금·건강·고용보험 근로자·사업주 부담액 | 월급계산소</title>
-<meta name="description" content="2026년 요율(국민연금 9.5%, 건강보험 7.19%)로 월급 기준 4대보험료를 계산합니다. 요율표와 상한액 설명 포함.">
+<title>4대보험 계산기 2027 — 국민연금 10%·장기요양 13.90% 반영, 근로자·사업주 부담액 | 월급계산소</title>
+<meta name="description" content="2027년 요율(국민연금 10%, 건강보험 7.19%, 장기요양 13.90%)과 2026년 요율로 월급 기준 4대보험료를 계산합니다. 요율표와 상한액 설명 포함.">
 <link rel="canonical" href="https://YOUR-DOMAIN.com/insurance.html">
-<meta property="og:title" content="4대보험 계산기 2026 — 국민연금·건강·고용보험 근로자·사업주 부담액">
-<meta property="og:description" content="2026년 요율(국민연금 9.5%, 건강보험 7.19%)로 월급 기준 4대보험료를 계산합니다. 요율표와 상한액 설명 포함.">
+<meta property="og:title" content="4대보험 계산기 2027 — 국민연금 10%·장기요양 13.90% 반영, 근로자·사업주 부담액">
+<meta property="og:description" content="2027년 요율(국민연금 10%, 건강보험 7.19%, 장기요양 13.90%)과 2026년 요율로 월급 기준 4대보험료를 계산합니다. 요율표와 상한액 설명 포함.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="/assets/shared/base.css">
 <link rel="stylesheet" href="/assets/site.css">
@@ -18,8 +18,9 @@
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="/">월급<span>계산소</span></a><nav class="main"><a href="/salary.html">연봉 실수령액</a><a href="/insurance.html">4대보험</a><a href="/severance.html">퇴직금</a><a href="/unemployment.html">실업급여</a><a href="/hourly.html">시급·주휴수당</a><a href="/annual-leave.html">연차</a></nav></div></header>
 <main><div class="wrap">
-<h1>4대보험 계산기 (2026)</h1>
+<h1>4대보험 계산기 (<span class="yr">2027</span>)</h1>
 <p class="lead">월급을 넣으면 국민연금·건강보험·장기요양보험·고용보험의 근로자 부담액과 사업주 부담액을 계산합니다.</p>
+<div data-year-switch data-notes="employment"></div>
 <div class="card"><form class="calc" id="f" onsubmit="return false">
 <div class="row">
 <div class="field"><label>월 급여 <small>(세전, 비과세 제외)</small></label><input name="amt" id="amt" data-comma placeholder="예: 3,000,000"></div>
@@ -34,16 +35,17 @@
 </div></div>
 <div class="ad-slot">광고 영역 (승인 후 삽입)</div>
 <section class="card prose">
-<h2>2026년 4대보험 요율표</h2>
-<div class="tbl-wrap"><table><thead><tr><th>구분</th><th class="num">전체</th><th class="num">근로자</th><th class="num">사업주</th></tr></thead><tbody>
-<tr><td>국민연금</td><td class="num">9.5%</td><td class="num">4.75%</td><td class="num">4.75%</td></tr>
-<tr><td>건강보험</td><td class="num">7.19%</td><td class="num">3.595%</td><td class="num">3.595%</td></tr>
-<tr><td>장기요양보험</td><td class="num" colspan="3">건강보험료의 13.14% (절반씩)</td></tr>
-<tr><td>고용보험(실업급여)</td><td class="num">1.8%</td><td class="num">0.9%</td><td class="num">0.9%</td></tr>
-<tr><td>고용안정·직업능력개발</td><td class="num">0.25~0.85%</td><td class="num">-</td><td class="num">규모별</td></tr>
-<tr><td>산재보험</td><td class="num">업종별</td><td class="num">-</td><td class="num">전액</td></tr>
+<h2>2026·2027년 4대보험 요율표</h2>
+<div class="tbl-wrap"><table><thead><tr><th>구분</th><th class="num">2026년</th><th class="num">2027년</th><th class="num">2027년 근로자</th></tr></thead><tbody>
+<tr><td>국민연금</td><td class="num">9.5%</td><td class="num"><b>10.0%</b></td><td class="num">5.0%</td></tr>
+<tr><td>건강보험</td><td class="num">7.19%</td><td class="num">7.19% (동결)</td><td class="num">3.595%</td></tr>
+<tr><td>장기요양보험</td><td class="num">건보료의 13.14%</td><td class="num"><b>건보료의 13.90%</b></td><td class="num">절반</td></tr>
+<tr><td>고용보험(실업급여)</td><td class="num">1.8%</td><td class="num">1.8% <small>(2.0% 인상안 미확정)</small></td><td class="num">0.9%</td></tr>
+<tr><td>고용안정·직업능력개발</td><td class="num" colspan="2">0.25~0.85%</td><td class="num">사업주만</td></tr>
+<tr><td>산재보험</td><td class="num" colspan="2">업종별</td><td class="num">사업주만</td></tr>
 </tbody></table></div>
-<p>국민연금은 <b>기준소득월액</b>(41만~659만 원, 2026.7~2027.6)을 기준으로 부과되어 월급이 659만 원을 넘어도 보험료가 더 오르지 않습니다. 건강보험과 고용보험은 상한이 매우 높아 사실상 월급에 비례합니다. 2026년은 연금개혁 첫해로 국민연금 요율이 9%에서 9.5%로 올랐고, 2033년까지 매년 0.5%p씩 올라 13%가 됩니다.</p>
+<p>국민연금은 <b>기준소득월액</b>(41만~659만 원, 2026.7~2027.6)을 기준으로 부과되어 월급이 659만 원을 넘어도 보험료가 더 오르지 않습니다. 이 상·하한은 매년 7월에 다시 정해집니다. 건강보험과 고용보험은 상한이 매우 높아 사실상 월급에 비례합니다.</p>
+<p>2027년에 바뀌는 것은 두 가지입니다. 국민연금 요율이 연금개혁 일정에 따라 9.5%에서 10.0%로 오르고(2033년 13%까지 매년 0.5%p), 장기요양보험료율이 건강보험료의 13.14%에서 13.90%로 오릅니다. 건강보험료율은 7.19%로 동결됐습니다. 월급 300만 원이라면 근로자 부담이 2026년 291,520원에서 2027년 299,840원으로 월 8,320원 늘어납니다. 고용보험료율을 1.8%에서 2.0%로 올리는 정부안은 시행령 개정 전이라 이 계산기에는 아직 반영하지 않았습니다.</p>
 <h2>자주 묻는 질문</h2>
 <div class="faq">
 <details><summary>4대보험 가입 의무는 누구에게 있나요?</summary><p>월 60시간 이상(주 15시간 이상) 일하는 근로자는 1인 사업장이라도 4대보험 가입이 의무입니다. 초단시간 근로자는 산재보험만 적용됩니다.</p></details>
@@ -53,8 +55,8 @@
 </section>
 <script>
 (function(){const f=document.getElementById('f');loadState(f);
-function run(){const m=num(f.amt);if(!m)return;const i=insurance(m);const emp=[i.pension,i.health,i.longCare,i.employment];const own=[i.pension,i.health,i.longCare,Math.floor(m*(0.009+Number(f.size.value))/10)*10];
-const names=['국민연금','건강보험','장기요양보험','고용보험'],rates=['4.75%','3.595%','건보료×13.14%','0.9%'];
+function run(){const m=num(f.amt);if(!m)return;const i=insurance(m);const emp=[i.pension,i.health,i.longCare,i.employment];const own=[i.pension,i.health,i.longCare,cut10(m*(RATES.employment+Number(f.size.value)))];
+const names=['국민연금','건강보험','장기요양보험','고용보험'],pct=x=>(x*100).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+'%',rates=[pct(RATES.pension.rate),pct(RATES.health),'건보료×'+RATES.longCareLabel,pct(RATES.employment)];
 document.getElementById('tb').innerHTML=names.map((n,k)=>`<tr><td>${n}</td><td class="num">${rates[k]}</td><td class="num">${fmt(emp[k])}</td><td class="num">${fmt(own[k])}</td></tr>`).join('')+`<tr class="total"><td>합계</td><td></td><td class="num">${fmt(i.total)}</td><td class="num">${fmt(own.reduce((a,b)=>a+b))}</td></tr>`;
 document.getElementById('tot').textContent=won(i.total);document.getElementById('res').hidden=false;saveState(f);}
 document.getElementById('go').onclick=run;f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run();}});if(num(f.amt))run();})();
