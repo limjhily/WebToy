@@ -143,6 +143,13 @@ function drawFx(b, alpha) {
   ctx.globalAlpha = 1;
 }
 function drawBG() {
+  if (G.game && G.game.flat) {        // 아이소메트릭 게임용: 깔끔한 단색 그라데이션 배경
+    const c0 = mix(P.sky[1], [255, 255, 255], .3), c1 = mix(P.sky[2], [255, 255, 255], .5), f = ctx.createLinearGradient(0, 0, 0, VH);
+    f.addColorStop(0, css(c0)); f.addColorStop(1, css(c1)); ctx.fillStyle = f; ctx.fillRect(0, 0, VW, VH);
+    G.dark = (c0[0] * .3 + c0[1] * .59 + c0[2] * .11) > 165;
+    drawFx(BIOMES[bio.b], .6); return;
+  }
+  G.dark = false;
   const g = ctx.createLinearGradient(0, 0, 0, VH);
   g.addColorStop(0, css(P.sky[0])); g.addColorStop(.55, css(P.sky[1])); g.addColorStop(1, css(P.sky[2]));
   ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
@@ -217,58 +224,96 @@ function star(x, y, r, rot) {
   ctx.fill(); ctx.restore();
 }
 
-/* ============ 1. 절벽 점프 — 누른 길이만큼 멀리 ============ */
+/* ============ 1. 절벽 점프 — 누른 길이만큼 멀리 (아이소메트릭 3D) ============ */
 const Leap = {
-  id: 'leap', name: '절벽 점프', desc: '꾹 눌러 힘을 모아 절벽을 건너요', per: 7, start: 0, mist: true, hint: '꾹 누르면 힘이 모여요 · 떼면 점프!',
+  id: 'leap', name: '절벽 점프', desc: '꾹 눌러 힘을 모아 다음 발판으로', per: 7, start: 0, flat: true, hint: '꾹 누르면 힘이 모여요 · 떼면 점프!',
+  pr(u, v, h = 0) { return [VW / 2 + (u - v) * .866 - this.cx, VH * .6 - (u + v) * .5 + this.cy - h]; },
   init() {
-    this.n = 0; this.pl = []; this.add(-80, 200, VH - 250);
-    this.h = { x: 20, y: VH - 266, vx: 0, vy: 0, air: false, c: 0, rot: 0, dead: false };
-    this.cur = this.pl[0]; for (let i = 0; i < 7; i++) this.gen();
-    G.camX = this.h.x - VW * .18;
+    this.n = 0; this.pl = []; this.cx = this.cy = 0; this.streak = 0;
+    this.add(0, 0, 48); this.cur = this.pl[0]; this.cur.pop = 0; this.gen();
+    this.h = { u: 0, v: 0, y: 0, c: 0, air: false, t: 0, rot: 0, dead: false, fall: 0, sgn: 1 };
+    this.cam(1); G.camX = 0;
   },
-  add(x, w, y, mv) { this.pl.push({ x, w, y, y0: y, i: this.n++, mv: mv || 0, ph: rand(0, 6) }); },
+  add(u, v, a) {
+    this.pl.push({ u, v, a, i: this.n++, hh: rand(48, 72), round: this.n > 1 && Math.random() < .4, pop: 1,
+      ct: css(mix(P.L[0], [255, 255, 255], .55)), cl: css(mix(P.L[1], P.L[0], .35)), cr: css(P.L[2]), ac: css(P.ac) });
+  },
   gen() {
-    const l = this.pl[this.pl.length - 1], d = Math.min(1, this.n / 45), k = KW();
-    const gap = rand(55, (120 + 100 * d) * k), w = rand(lerp(105, 58, d), lerp(150, 95, d)) * lerp(.85, 1, (k - .62) / .38);
-    this.add(l.x + l.w + gap, w, clamp(l.y0 + rand(-80, 80), VH - 400, VH - 170), this.n > 8 && Math.random() < .15 + .25 * d ? rand(18, 40) : 0);
+    const l = this.pl[this.pl.length - 1], d = Math.min(1, this.n / 45), a = rand(lerp(40, 24, d), lerp(50, 34, d));
+    const dist = rand(l.a + a + 16, Math.min(l.a + a + 150, VW * .5)), dir = Math.random() < .5;
+    this.add(l.u + (dir ? dist : 0), l.v + (dir ? 0 : dist), a);
   },
-  vel(c) { return [140 + c * 430, -(420 + c * 330)]; },
+  next() { return this.pl[this.pl.length - 1]; },
+  cam(k) { const c = this.cur, n = this.next(), mu = (c.u + n.u) / 2, mv = (c.v + n.v) / 2; this.cx = lerp(this.cx, (mu - mv) * .866, k); this.cy = lerp(this.cy, (mu + mv) * .5, k); },
+  target(c) { const h = this.h, n = this.next(), du = n.u - h.u, dv = n.v - h.v, L = Math.hypot(du, dv) || 1, d = 24 + c * 340; return { u: h.u + du / L * d, v: h.v + dv / L * d, sgn: du > dv ? 1 : -1 }; },
+  on(p, u, v) { const du = u - p.u, dv = v - p.v; return p.round ? Math.hypot(du, dv) <= p.a + 5 : Math.abs(du) <= p.a + 5 && Math.abs(dv) <= p.a + 5; },
   up() {
     const h = this.h; if (h.air || h.dead) return;
-    [h.vx, h.vy] = this.vel(Math.max(.03, h.c)); h.air = true; h.c = 0; beep(330, .18, 'sine', .1, 660);
+    h.to = this.target(Math.max(.02, h.c)); h.from = { u: h.u, v: h.v }; h.sgn = h.to.sgn;
+    h.dur = .36 + h.c * .2; h.hgt = 55 + h.c * 55; h.t = 0; h.air = true; h.c = 0; beep(330, .18, 'sine', .1, 660);
   },
   update(dt) {
-    const h = this.h, R = 16;
-    for (const p of this.pl) if (p.mv) p.y = p.y0 + Math.sin(G.time * 1.6 + p.ph) * p.mv;
-    if (!h.air) { h.y = this.cur.y - R; if (G.held) h.c = Math.min(1, h.c + dt / .85); }
+    const h = this.h;
+    for (const p of this.pl) p.pop = Math.max(0, p.pop - dt * 3.5);
+    if (h.dead) { h.fall += dt; h.y = -900 * h.fall * h.fall; h.rot += dt * 8 * h.sgn; }
+    else if (!h.air) { if (G.held) h.c = Math.min(1, h.c + dt / 1.1); }
     else {
-      h.vy += 1500 * dt; const py = h.y; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += dt * 7;
-      if (!h.dead) for (const p of this.pl) {
-        if (h.vy > 0 && py + R <= p.y + 10 && h.y + R >= p.y && h.x > p.x - 8 && h.x < p.x + p.w + 8) {
-          h.air = false; h.vx = h.vy = 0; h.rot = 0; h.y = p.y - R; burst(h.x, p.y, CREAM, 6, 90); beep(160, .08, 'sine', .08);
-          if (p !== this.cur) {
-            const perfect = Math.abs(h.x - (p.x + p.w / 2)) < p.w * .16, gain = (p.i - this.cur.i) + (perfect ? 1 : 0);
-            this.cur = p; addScore(gain, h.x, h.y - 34, perfect ? 'PERFECT +' + gain : null);
-            while (this.pl[this.pl.length - 1].i < p.i + 7) this.gen();
-            this.pl = this.pl.filter(q => q.i >= p.i - 2);
-          }
-          break;
-        } else if (h.x + R > p.x && h.x - R < p.x + p.w && h.y + R > p.y + 12) { h.dead = true; h.vx = -70; die(); break; }
+      h.t = Math.min(1, h.t + dt / h.dur); h.u = lerp(h.from.u, h.to.u, h.t); h.v = lerp(h.from.v, h.to.v, h.t);
+      h.y = h.hgt * 4 * h.t * (1 - h.t); h.rot = h.t * 6.283 * h.sgn;
+      if (h.t >= 1) {
+        h.air = false; h.rot = 0; h.y = 0; const n = this.next(), [x, y] = this.pr(h.u, h.v);
+        if (this.on(n, h.u, h.v)) {
+          const perfect = Math.hypot(h.u - n.u, h.v - n.v) < n.a * .3; this.streak = perfect ? Math.min(3, this.streak + 1) : 0;
+          const gain = 1 + this.streak; this.cur = n; burst(x, y, CREAM, 7, 90); beep(160, .08, 'sine', .08);
+          addScore(gain, x, y - 50, perfect ? 'PERFECT +' + gain : null);
+          this.gen(); this.pl = this.pl.filter(q => q.i >= n.i - 3);
+        } else if (this.on(this.cur, h.u, h.v)) { beep(160, .08, 'sine', .08); }
+        else { h.dead = true; die(); }
       }
-      if (h.y > VH + 80) die();
     }
-    G.camX = lerp(G.camX, h.x - VW * .18, 1 - Math.exp(-6 * dt));
+    this.cam(1 - Math.exp(-5 * dt));
+  },
+  plat(p, off) {
+    const a = p.a, lift = p.pop * p.pop * 90, P2 = (du, dv, h) => this.pr(p.u + du, p.v + dv, h + lift), hh = p.hh - off;
+    ctx.globalAlpha = 1 - p.pop;
+    ctx.fillStyle = 'rgba(20,10,40,.13)'; ctx.beginPath();          // 부드러운 그림자
+    const [gx, gy] = this.pr(p.u, p.v, -p.hh);
+    if (p.round) ctx.ellipse(gx - a * .8, gy + a * .15, a * 1.22, a * .707, 0, 0, 7);
+    else[[-a, a], [-a, -a], [a, -a], [a, a]].forEach(([du, dv]) => { const [x, y] = this.pr(p.u + du, p.v + dv, -p.hh); ctx.lineTo(x - a * .8, y + a * .15); });
+    ctx.fill();
+    const [x, y] = P2(0, 0, -off);
+    if (p.round) {
+      const rx = a * 1.2247, ry = a * .7071, g = ctx.createLinearGradient(x - rx, 0, x + rx, 0); g.addColorStop(0, p.cl); g.addColorStop(1, p.cr);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - rx, y); ctx.lineTo(x - rx, y + hh); ctx.ellipse(x, y + hh, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(x + rx, y); ctx.fill();
+      ctx.fillStyle = p.ct; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill();
+    } else {
+      const Lc = P2(-a, a, -off), N = P2(-a, -a, -off), R = P2(a, -a, -off), F = P2(a, a, -off);
+      ctx.fillStyle = p.cl; ctx.beginPath(); ctx.moveTo(...Lc); ctx.lineTo(...N); ctx.lineTo(N[0], N[1] + hh); ctx.lineTo(Lc[0], Lc[1] + hh); ctx.fill();
+      ctx.fillStyle = p.cr; ctx.beginPath(); ctx.moveTo(...N); ctx.lineTo(...R); ctx.lineTo(R[0], R[1] + hh); ctx.lineTo(N[0], N[1] + hh); ctx.fill();
+      ctx.fillStyle = p.ct; ctx.beginPath(); ctx.moveTo(...Lc); ctx.lineTo(...N); ctx.lineTo(...R); ctx.lineTo(...F); ctx.fill();
+    }
+    ctx.strokeStyle = p.ac; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y, a * .3 * 1.2247, a * .3 * .7071, 0, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+  },
+  hero() {
+    const h = this.h, off = h.c * 9, [x, y] = this.pr(h.u, h.v, h.y - (h.air || h.dead ? 0 : off));
+    if (!h.dead) { const [sx, sy] = this.pr(h.u, h.v, -(h.air ? 0 : off)); ctx.fillStyle = 'rgba(20,10,40,.18)'; ctx.beginPath(); ctx.ellipse(sx, sy, 13 - h.y * .04, 6 - h.y * .02, 0, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = h.dead ? clamp(1 - h.fall * 1.6, 0, 1) : 1;
+    drawHero(x + (h.c > .95 ? rand(-1, 1) : 0), y - 16, { sx: 1 + h.c * .22, sy: 1 - h.c * .28, rot: h.rot, vx: h.air ? 250 * h.sgn : 0, vy: 0 });
+    ctx.globalAlpha = 1;
   },
   draw() {
-    const h = this.h;
-    for (const p of this.pl) { pillar(p.x, p.y, p.w); ctx.fillStyle = css(P.ac); rr(p.x + p.w / 2 - 6, p.y + 3, 12, 5, 2.5); ctx.fill(); }
-    if (!h.air && G.held && h.c > 0) {
-      const [vx, vy] = this.vel(h.c);
-      for (let i = 1; i <= 9; i++) { const t = i * .07; ctx.fillStyle = `rgba(255,255,255,${.9 - i * .09})`; ctx.beginPath(); ctx.arc(h.x + vx * t, h.y + vy * t + 750 * t * t, 3.6 - i * .25, 0, 7); ctx.fill(); }
-      ctx.strokeStyle = css(P.ac); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(h.x, h.y, 26, -Math.PI / 2, -Math.PI / 2 + h.c * 6.283); ctx.stroke();
+    const h = this.h, hd = h.u + h.v, list = [...this.pl].sort((a, b) => (b.u + b.v) - (a.u + a.v));
+    let drawn = false;
+    for (const p of list) {
+      if (h.dead && !drawn && p.u + p.v < hd) { this.hero(); drawn = true; }   // 떨어질 땐 가까운 발판 뒤로 가려지게
+      this.plat(p, p === this.cur && !h.air && !h.dead ? h.c * 9 : 0);
     }
-    const jit = h.c > .95 ? rand(-1, 1) : 0;
-    drawHero(h.x + jit, h.y, { sx: 1 + h.c * .22, sy: 1 - h.c * .28, rot: h.air ? h.rot : 0, vx: h.vx, vy: h.vy });
+    if (!h.air && !h.dead && G.held && h.c > 0) {
+      if (G.score < 4) { const t = this.target(h.c), [x, y] = this.pr(t.u, t.v); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(x, y, 12, 6, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+      const [x, y] = this.pr(h.u, h.v); ctx.strokeStyle = css(P.ac); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y - 24, 27, -Math.PI / 2, -Math.PI / 2 + h.c * 6.283); ctx.stroke();
+    }
+    if (!drawn) this.hero();
   }
 };
 
@@ -557,6 +602,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 /* ============ 메인 루프 ============ */
 function hudText(txt, x, y, size, a = 1) {
   ctx.font = size + 'px Jua,sans-serif'; ctx.textAlign = 'center';
+  if (G.dark) { ctx.fillStyle = `rgba(43,32,72,${a})`; ctx.fillText(txt, x, y); return; }
   ctx.fillStyle = `rgba(20,10,40,${.28 * a})`; ctx.fillText(txt, x, y + size * .07);
   ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillText(txt, x, y);
 }
