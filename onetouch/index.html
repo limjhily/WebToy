@@ -67,6 +67,13 @@ input::placeholder{color:rgba(255,255,255,.6)}
 #mapTip{font-family:system-ui,sans-serif;font-size:12px;opacity:.85;margin:8px 0 10px;text-align:center}
 #clist{width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px}
 .card.big{background:rgba(255,209,102,.32);border-color:#ffd166}
+#snd{position:fixed;right:12px;top:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.22);color:#fff;font-size:20px;font-family:system-ui;cursor:pointer;z-index:5}
+#snd.off{opacity:.45;text-decoration:line-through}
+.link{background:none;border:0;color:#fff;font-family:system-ui,sans-serif;font-size:12px;text-decoration:underline;opacity:.8;margin-top:10px;padding:6px;cursor:pointer}
+#logv{justify-content:center;background:rgba(10,6,30,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:9}
+#logv .panel{max-width:440px;text-align:left}
+#logText{width:100%;height:46vh;margin:10px 0 4px;font:12px/1.5 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px;resize:none;user-select:text;-webkit-user-select:text}
+#logMsg{font-family:system-ui,sans-serif;font-size:13px;min-height:18px}
 #back{position:fixed;left:12px;top:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.22);color:#fff;font-size:22px;font-family:system-ui;cursor:pointer}
 </style>
 </head>
@@ -90,6 +97,7 @@ input::placeholder{color:rgba(255,255,255,.6)}
   </div>
   <div id="cards"></div>
   <p class="foot">SAMPLE BUILD · 누르는 길이가 전부입니다</p>
+  <button class="link" id="logOpen">문제 기록 보기</button>
 </div>
 <div id="map" class="ov hide">
   <div class="maphead"><button class="btn sm ghost" id="mapBack">‹ 메뉴</button><b>세계 여행</b><span id="mapProg"></span></div>
@@ -108,6 +116,17 @@ input::placeholder{color:rgba(255,255,255,.6)}
   </div>
 </div>
 <button id="back" class="hide" aria-label="메뉴로">‹</button>
+<button id="snd" aria-label="배경음악 켜기/끄기">♪</button>
+<div id="logv" class="ov hide">
+  <div class="panel">
+    <div style="font-size:22px">문제 기록</div>
+    <div class="tip" style="margin:4px 0 0">연결 끊김·오류가 생긴 시각과 내용입니다. 복사해서 보내주세요.</div>
+    <textarea id="logText" readonly aria-label="문제 기록 내용"></textarea>
+    <div id="logMsg"></div>
+    <button class="btn" id="logCopy">전체 복사</button>
+    <div class="row"><button class="btn sm ghost" id="logClear" style="flex:1">기록 지우기</button><button class="btn sm ghost" id="logClose" style="flex:1">닫기</button></div>
+  </div>
+</div>
 <div id="mpHud" class="hide"></div>
 <div id="count" class="hide"></div>
 
@@ -225,7 +244,43 @@ function drawMist() {
 
 /* ============ 소리 (파일 없이 합성) ============ */
 let AC = null;
-function audioInit() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } if (AC && AC.state === 'suspended') AC.resume().catch(() => { }); }
+function audioInit() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { logEv('소리 장치를 열지 못함: ' + e.message); } if (AC && AC.state === 'suspended') AC.resume().catch(() => { }); bgmStart(); }
+
+/* ---- 문제 기록: 연결 끊김·오류를 시각과 함께 쌓아 두었다가 복사해 보낼 수 있게 한다 ---- */
+let LOG = []; try { LOG = JSON.parse(localStorage.getItem('otw_log') || '[]'); } catch (e) { }
+function logEv(msg) {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  LOG.push(`${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}  ${String(msg).slice(0, 300)}`);
+  if (LOG.length > 200) LOG = LOG.slice(-200);
+  try { localStorage.setItem('otw_log', JSON.stringify(LOG)); } catch (e) { }
+}
+function logDump() { return ['원터치 월드 문제 기록', '기기: ' + navigator.userAgent, '화면: ' + innerWidth + 'x' + innerHeight + ' · 주소: ' + location.host + location.pathname, '기록 ' + LOG.length + '건', '----', ...(LOG.length ? LOG : ['(기록 없음)'])].join('\n'); }
+addEventListener('error', e => logEv('오류: ' + (e.message || '알 수 없음') + (e.lineno ? ' (줄 ' + e.lineno + ')' : '')));
+addEventListener('unhandledrejection', e => logEv('오류(비동기): ' + (e.reason && e.reason.message || e.reason)));
+addEventListener('offline', () => logEv('기기 인터넷 끊김')); addEventListener('online', () => logEv('기기 인터넷 다시 연결'));
+
+/* ---- 배경음악: 파일 없이 합성 (C–G–Am–F 아르페지오) ---- */
+let MUTE = false; try { MUTE = localStorage.getItem('otw_mute') === '1'; } catch (e) { }
+const BGM = { on: false, t: 0, step: 0, gain: null,
+  chords: [[130.81, 261.63, 329.63, 392], [98, 196, 246.94, 293.66], [110, 220, 261.63, 329.63], [87.31, 174.61, 220, 261.63]], arp: [1, 2, 3, 2, 1, 3, 2, 3], mel: [523.25, 587.33, 659.25, 783.99, 880, 783.99, 659.25, 587.33] };
+function bgmNote(f, t, d, v, type) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(BGM.gain); o.start(t); o.stop(t + d + .02); }
+function bgmStart() {
+  if (!AC || BGM.on) return; BGM.on = true;
+  try { BGM.gain = AC.createGain(); BGM.gain.gain.value = MUTE ? 0 : 1; BGM.gain.connect(AC.destination); } catch (e) { BGM.on = false; return; }
+  setInterval(() => {
+    if (AC.state !== 'running') return; const now = AC.currentTime, fast = G.state === 'play', spb = fast ? .25 : .3;   // 플레이 중엔 조금 빠르게
+    if (BGM.t < now) BGM.t = now + .05;
+    while (BGM.t < now + .4) {
+      const st = BGM.step % 32, ch = BGM.chords[st >> 3], i = st & 7;
+      try {
+        if (i === 0 || i === 4) bgmNote(ch[0], BGM.t, spb * 3.2, .07, 'sine');
+        bgmNote(ch[BGM.arp[i]], BGM.t, spb * 1.6, .03, 'triangle');
+        if (i === 2 || i === 6 || (i === 5 && st > 15)) bgmNote(BGM.mel[(st * 5 + (st >> 3)) % 8], BGM.t, spb * 2.4, .022, 'sine');
+      } catch (e) { }
+      BGM.t += spb; BGM.step++;
+    }
+  }, 120);
+}
 function beep(f, d = .1, type = 'sine', v = .1, f2) {
   if (!AC) return;
   try {
@@ -698,7 +753,7 @@ const Trip = Object.assign(Object.create(Leap), {
   id: 'trip', name: '세계 여행', per: 9999, start: 0, flat: true, hint: '꾹 눌러 다음 랜드마크로 점프!', country: COUNTRIES[0],
   init() {
     const c = this.country; this.rng = mulberry(c.cc.charCodeAt(0) * 131 + c.cc.charCodeAt(1));
-    this.n = 0; this.pl = []; this.cx = this.cy = 0; this.streak = 0; this.down = 0; this.done = false;
+    this.n = 0; this.pl = []; this.cx = this.cy = 0; this.streak = 0; this.down = 0; this.done = false; this.pts = 0; this.lastT = 0;
     this.add(0, 0, 50, { n: c.en + ' START', t: 'A' }); this.cur = this.pl[0]; this.cur.pop = 0; this.gen();
     this.h = { u: 0, v: 0, y: 0, c: 0, air: false, t: 0, rot: 0, dead: false, fall: 0, sgn: 1 };
     this.cam(1); G.camX = 0;
@@ -733,10 +788,13 @@ const Trip = Object.assign(Object.create(Leap), {
         h.air = false; h.rot = 0; h.y = 0; const n = this.next(), [x, y] = this.pr(h.u, h.v);
         if (n !== this.cur && this.on(n, h.u, h.v)) {
           const perfect = Math.hypot(h.u - n.u, h.v - n.v) < n.a * .3;
+          // 점수 = 정확도(가운데일수록 최대 100) + 속도(이전 착지 후 1.5초 이내 최대 50, 6초면 0)
+          const acc = Math.round(100 * clamp(1 - Math.hypot(h.u - n.u, h.v - n.v) / n.a, 0, 1)), spd = Math.round(50 * clamp((6 - (G.playT - this.lastT)) / 4.5, 0, 1)), gain = acc + spd;
+          this.pts += gain; this.lastT = G.playT;
           this.cur = n; G.score = n.i; burst(x, y, CREAM, 7, 90); beep(perfect ? 988 : 660, .12, 'triangle', .1, perfect ? 1480 : 880);
-          G.floats.push({ x, y: y - 50, txt: perfect ? 'PERFECT!' : n.i + '/' + this.total(), life: 1 });
+          G.floats.push({ x, y: y - 50, txt: (perfect ? 'PERFECT +' : '+') + gain, life: 1 });
           if (n.i >= this.total()) {
-            this.done = true; G.state = 'dying'; G.overT = 1.6; G.held = false;
+            this.done = true; this.pts += 500; G.state = 'dying'; G.overT = 1.6; G.held = false;
             burst(x, y - 20, css(P.ac), 30, 300); burst(x, y - 20, CREAM, 20, 220); [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => beep(f, .25, 'triangle', .1), k * 130));
           } else { this.gen(); this.pl = this.pl.filter(q => q.i >= n.i - 3); }
         } else if (this.on(this.cur, h.u, h.v)) { beep(160, .08, 'sine', .08); }
@@ -788,7 +846,7 @@ const Trip = Object.assign(Object.create(Leap), {
       ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = G.dark ? '#2b2048' : '#fff'; ctx.fillText(f.n, x, y - 28);
     }
   },
-  hud() { if (this.down > 0) { hudText('친구가 살아 있어요!', VW / 2, VH * .3, 22); hudText(Math.ceil(this.down) + '초 뒤 부활', VW / 2, VH * .3 + 40, 34); } }
+  hud() { hudText(this.pts.toLocaleString() + '점', VW / 2, 134, 22); if (this.down > 0) { hudText('친구가 살아 있어요!', VW / 2, VH * .3, 22); hudText(Math.ceil(this.down) + '초 뒤 부활', VW / 2, VH * .3 + 40, 34); } }
 });
 
 /* ---- 세계 지도 화면 ---- */
@@ -805,10 +863,10 @@ async function loadWorld() {
   try {
     const topo = await (await fetch('lib/world.json')).json(), land = $('land');
     topoPaths(topo).forEach(c => { if (c.d) land.appendChild(svgEl('path', { d: c.d, 'data-id': c.id, 'fill-rule': 'evenodd' })); });
-  } catch (e) { worldReady = false; }
+  } catch (e) { worldReady = false; logEv('세계 지도(lib/world.json) 불러오기 실패: ' + e.message); }
   renderMap();
 }
-function tripRec(cc) { return TRIP[cc] || { best: 0, clear: false }; }
+function tripRec(cc) { const r = TRIP[cc] || { best: 0, clear: false }; r.pts = r.pts || 0; return r; }
 function renderMap() {
   const cleared = COUNTRIES.filter(c => tripRec(c.cc).clear).length;
   $('mapProg').textContent = cleared + ' / ' + COUNTRIES.length + ' 개국 완료';
@@ -822,7 +880,7 @@ function renderMap() {
     const b = document.createElement('button'); b.className = 'card';
     const d = document.createElement('div'), nm = document.createElement('b'), sm = document.createElement('small'), bd = document.createElement('i');
     nm.textContent = c.ko + '  ' + c.en; sm.textContent = '랜드마크 ' + c.list.length + '곳 · ' + c.list[0].n + ' → ' + c.list[c.list.length - 1].n;
-    bd.textContent = r.clear ? '✓ 완료' : r.best + '/' + c.list.length; d.append(nm, sm); b.append(d, bd); b.addEventListener('click', go); list.appendChild(b);
+    bd.textContent = (r.clear ? '✓ ' : r.best + '/' + c.list.length + ' · ') + r.pts.toLocaleString() + '점'; d.append(nm, sm); b.append(d, bd); b.addEventListener('click', go); list.appendChild(b);
   });
 }
 function showMap() {
@@ -867,10 +925,11 @@ function start(g, cc) {
 function toMenu() { $('map').classList.add('hide'); G.state = 'menu'; G.game = null; G.held = false; buildMenu(); $('menu').classList.remove('hide'); $('over').classList.add('hide'); $('back').classList.add('hide'); }
 function showOver() {
   if (G.game === Trip) {
-    const c = Trip.country, r = TRIP[c.cc] = tripRec(c.cc), n = c.list.length; r.best = Math.max(r.best, G.score); if (Trip.done) r.clear = true;
+    const c = Trip.country, r = TRIP[c.cc] = tripRec(c.cc), n = c.list.length; r.best = Math.max(r.best, G.score); r.pts = Math.max(r.pts, Trip.pts); if (Trip.done) r.clear = true;
+    logEv('여행 종료: ' + c.ko + ' ' + G.score + '/' + n + ' · ' + Trip.pts + '점' + (Trip.done ? ' (완주)' : Trip.wiped ? ' (모두 쓰러짐)' : ''));
     try { localStorage.setItem('otw_trip', JSON.stringify(TRIP)); } catch (e) { }
-    G.state = 'over'; $('gname').textContent = c.ko + ' 여행'; $('sc').textContent = G.score + '/' + n;
-    $('bst').textContent = Trip.done ? '★ 여행 완료! 지도에 표시됐어요' : (Trip.wiped ? '모두 쓰러졌어요 · 처음부터 다시! ' : '') + '최고 ' + r.best + '/' + n;
+    G.state = 'over'; $('gname').textContent = c.ko + ' 여행 · ' + G.score + '/' + n + '곳'; $('sc').textContent = Trip.pts.toLocaleString();
+    $('bst').textContent = Trip.done ? '★ 여행 완료! 지도에 표시됐어요' : (Trip.wiped ? '모두 쓰러졌어요 · 처음부터 다시! ' : '') + '최고 ' + r.pts.toLocaleString() + '점';
     $('home').textContent = '지도로'; $('over').classList.remove('hide'); $('back').classList.add('hide'); return;
   }
   $('home').textContent = '다른 게임';
@@ -950,32 +1009,34 @@ const Net = {
   nick() { return ($('nick').value.trim() || '플레이어').slice(0, 10); },
   loadLib() { return new Promise((res, rej) => { if (window.mqtt) return res(); const s = document.createElement('script'); s.src = 'lib/mqtt.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); },
   async join(code) {
-    this.leave(); this.room = code; mpMsg('연결 중…'); renderRoom();
-    try { await this.loadLib(); } catch (e) { this.room = null; mpMsg('이 주소에서는 같이하기를 쓸 수 없어요'); renderRoom(); return; }
+    this.leave(); this.room = code; mpMsg('연결 중…'); renderRoom(); logEv('방 ' + code + ' 입장 시도');
+    try { await this.loadLib(); } catch (e) { this.room = null; mpMsg('이 주소에서는 같이하기를 쓸 수 없어요'); renderRoom(); logEv('연결 라이브러리(lib/mqtt.min.js) 불러오기 실패'); return; }
     if (this.room === code) this.connect();
   },
   connect() {
     const code = this.room; let c;
     try { c = this.c = mqtt.connect(BROKERS[this.bi % BROKERS.length], { clientId: 'otw_' + this.id + '_' + (Date.now() % 100000), keepalive: 30, reconnectPeriod: 0, connectTimeout: 7000 }); }
-    catch (e) { this.room = null; mpMsg('연결할 수 없어요'); renderRoom(); return; }
-    c.on('connect', () => { if (this.c !== c) return; this.ok = true; c.subscribe('otw1/' + code + '/#'); mpMsg(''); this.pub(); renderRoom(); });
+    catch (e) { this.room = null; mpMsg('연결할 수 없어요'); renderRoom(); logEv('연결 시작 실패: ' + e.message); return; }
+    c.on('connect', () => { if (this.c !== c) return; this.ok = true; logEv('중계 서버 연결됨: ' + BROKERS[this.bi % BROKERS.length].split('/')[2]); c.subscribe('otw1/' + code + '/#'); mpMsg(''); this.pub(); renderRoom(); });
     c.on('message', (t, p) => { let m; try { m = JSON.parse(p.toString()); } catch (e) { return; } this.recv(m); });
+    let why = ''; c.on('error', e => { why = e && e.message || ''; });
     const retry = () => {
-      if (this.c !== c) return; this.ok = false; this.c = null; try { c.end(true); } catch (e) { }
+      if (this.c !== c) return; logEv((this.ok ? '연결 끊김' : '연결 실패') + ': ' + BROKERS[this.bi % BROKERS.length].split('/')[2] + (why ? ' · ' + why : '') + ' → 1.5초 뒤 재시도'); this.ok = false; this.c = null; try { c.end(true); } catch (e) { }
       if (this.room !== code) return; this.bi++; mpMsg('다시 연결 중…'); renderRoom();
       setTimeout(() => { if (this.room === code && !this.c) this.connect(); }, 1500);
     };
     c.on('close', retry); c.on('error', retry);
   },
   send(o) { if (this.ok && this.c) try { o.id = this.id; this.c.publish('otw1/' + this.room + '/' + this.id, JSON.stringify(o)); } catch (e) { } },
-  pub() { const g = G.game; this.send({ k: 's', n: this.nick(), g: g ? g.id : '', c: g === Trip ? Trip.country.cc : '', s: G.score, st: g && g.netState ? g.netState() : G.state }); },
+  pub() { const g = G.game; this.send({ k: 's', n: this.nick(), g: g ? g.id : '', c: g === Trip ? Trip.country.cc : '', s: G.score, pt: g === Trip ? Trip.pts : G.score, st: g && g.netState ? g.netState() : G.state }); },
   recv(m) {            // 다른 사람이 보낸 값은 믿지 않고 형식을 다시 맞춘다
     if (!m || typeof m !== 'object' || typeof m.id !== 'string' || m.id === this.id || m.id.length > 12) return;
-    if (m.k === 's') this.peers[m.id] = { n: String(m.n || '친구').slice(0, 10), g: String(m.g || ''), c: String(m.c || '').slice(0, 2), s: Math.max(0, Math.floor(+m.s || 0)), st: String(m.st || ''), ts: Date.now() };
-    else if (m.k === 'bye') delete this.peers[m.id];
+    if (m.k === 's' && !this.peers[m.id]) logEv('친구 입장: ' + String(m.n || '친구').slice(0, 10));
+    if (m.k === 's') this.peers[m.id] = { pt: Math.max(0, Math.floor(+m.pt || 0)), n: String(m.n || '친구').slice(0, 10), g: String(m.g || ''), c: String(m.c || '').slice(0, 2), s: Math.max(0, Math.floor(+m.s || 0)), st: String(m.st || ''), ts: Date.now() };
+    else if (m.k === 'bye') { if (this.peers[m.id]) logEv('친구 나감: ' + this.peers[m.id].n); delete this.peers[m.id]; }
     else if (m.k === 'go') { const g = [...GAMES, Trip].find(x => x.id === m.g); if (g && G.state !== 'play' && G.state !== 'dying' && !counting) countdown(g, String(m.c || '')); }
   },
-  leave() { if (this.c) { this.send({ k: 'bye' }); const c = this.c; this.c = null; try { c.end(); } catch (e) { } } this.room = null; this.ok = false; this.peers = {}; }
+  leave() { if (this.room) logEv('방 ' + this.room + ' 나감'); if (this.c) { this.send({ k: 'bye' }); const c = this.c; this.c = null; try { c.end(); } catch (e) { } } this.room = null; this.ok = false; this.peers = {}; }
 };
 function pick(g, cc) { if (counting) return; if (Net.room && Net.ok) { Net.send({ k: 'go', g: g.id, c: cc || '' }); countdown(g, cc); } else start(g, cc); }
 function countdown(g, cc) {
@@ -984,10 +1045,10 @@ function countdown(g, cc) {
   const iv = setInterval(() => { n--; if (n > 0) { el.textContent = n; beep(440, .1, 'triangle', .08); } else { clearInterval(iv); el.classList.add('hide'); counting = false; start(g, cc); } }, 700);
 }
 function roomList(sameGame) {          // 나 + 친구들을 점수순으로
-  const me = { n: Net.nick(), g: G.game ? G.game.id : '', s: G.score, st: G.game && G.game.netState ? G.game.netState() : G.state, me: true };
+  const me = { n: Net.nick(), g: G.game ? G.game.id : '', pt: G.game === Trip ? Trip.pts : G.score, s: G.score, st: G.game && G.game.netState ? G.game.netState() : G.state, me: true };
   let l = [me, ...Object.values(Net.peers)];
   if (sameGame) l = l.filter(p => p.me || (p.g === me.g && p.st !== 'menu'));
-  return sameGame ? l.sort((a, b) => b.s - a.s) : l;
+  return sameGame ? l.sort((a, b) => b.pt - a.pt) : l;
 }
 function chip(p, text) { const d = document.createElement('div'); d.className = 'chip' + (p.me ? ' me' : ''); d.textContent = text; return d; }
 function renderRoom() {
@@ -999,11 +1060,11 @@ function renderRoom() {
   const mem = $('members'); mem.textContent = '';
   roomList(false).forEach(p => { const gm = [...GAMES, Trip].find(x => x.id === p.g); mem.appendChild(chip(p, p.n + (p.me ? ' (나)' : '') + (p.st === 'play' && gm ? ' · ' + gm.name + ' ' + p.s : ''))); });
   const hud = $('mpHud'); hud.textContent = '';
-  if (playing) roomList(true).forEach(p => hud.appendChild(chip(p, p.n + ' ' + p.s + (p.st === 'clear' ? ' ✓' : p.st === 'play' || p.st === 'dying' && p.me ? '' : ' ✕'))));
+  if (playing) roomList(true).forEach(p => hud.appendChild(chip(p, p.n + ' ' + p.pt.toLocaleString() + (p.st === 'clear' ? ' ✓' : p.st === 'play' || p.st === 'dying' && p.me ? '' : ' ✕'))));
   const rk = $('rank'); rk.textContent = '';
-  if (G.state === 'over') roomList(true).forEach((p, i) => rk.appendChild(chip(p, (i + 1) + '위  ' + p.n + '  ' + p.s + (p.st === 'play' || p.st === 'dying' ? '  (플레이 중)' : ''))));
+  if (G.state === 'over') roomList(true).forEach((p, i) => rk.appendChild(chip(p, (i + 1) + '위  ' + p.n + '  ' + p.pt.toLocaleString() + (p.st === 'play' || p.st === 'dying' ? '  (플레이 중)' : ''))));
 }
-setInterval(() => { if (!Net.room) return; Net.pub(); const now = Date.now(); for (const k in Net.peers) if (now - Net.peers[k].ts > 6000) delete Net.peers[k]; renderRoom(); }, 300);
+setInterval(() => { if (!Net.room) return; Net.pub(); const now = Date.now(); for (const k in Net.peers) if (now - Net.peers[k].ts > 6000) { logEv('친구 응답 없음(6초): ' + Net.peers[k].n); delete Net.peers[k]; } renderRoom(); }, 300);
 try { $('nick').value = localStorage.getItem('otw_nick') || ''; } catch (e) { }
 if (!$('nick').value) $('nick').value = '플레이어' + Math.floor(rand(10, 99));
 $('nick').addEventListener('change', () => { try { localStorage.setItem('otw_nick', Net.nick()); } catch (e) { } });
@@ -1016,11 +1077,21 @@ $('invite').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(url); mpMsg('초대 링크를 복사했어요'); } catch (e) { mpMsg(url); }
 });
 addEventListener('pagehide', () => Net.leave());
+const sndBtn = $('snd'); sndBtn.classList.toggle('off', MUTE);
+sndBtn.addEventListener('click', () => { audioInit(); MUTE = !MUTE; sndBtn.classList.toggle('off', MUTE); if (BGM.gain) BGM.gain.gain.value = MUTE ? 0 : 1; try { localStorage.setItem('otw_mute', MUTE ? '1' : '0'); } catch (e) { } });
+setInterval(() => sndBtn.classList.toggle('hide', G.state === 'play' || G.state === 'dying'), 300);
+$('logOpen').addEventListener('click', () => { $('logText').value = logDump(); $('logMsg').textContent = ''; $('logv').classList.remove('hide'); });
+$('logClose').addEventListener('click', () => $('logv').classList.add('hide'));
+$('logClear').addEventListener('click', () => { LOG = []; try { localStorage.removeItem('otw_log'); } catch (e) { } $('logText').value = logDump(); $('logMsg').textContent = '기록을 지웠어요'; });
+$('logCopy').addEventListener('click', async () => {
+  const t = $('logText'); try { await navigator.clipboard.writeText(t.value); $('logMsg').textContent = '복사했어요. 대화창에 붙여넣어 보내주세요.'; }
+  catch (e) { t.focus(); t.select(); $('logMsg').textContent = '자동 복사가 안 돼요. 위 글을 길게 눌러 직접 복사해 주세요.'; }
+});
 if (/^\d{4}$/.test(QS.get('room') || '')) Net.join(QS.get('room'));
 renderRoom();
 
 pal(); buildMenu(); requestAnimationFrame(frame);
-window.__otw = { G, GAMES, start, press, release, Net, Trip, COUNTRIES, SPR, sprite };   // 자동 테스트용
+window.__otw = { logEv, BGM, G, GAMES, start, press, release, Net, Trip, COUNTRIES, SPR, sprite };   // 자동 테스트용
 </script>
 </body>
 </html>
