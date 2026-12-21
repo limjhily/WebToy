@@ -645,6 +645,55 @@ function decor(t) {            // 기둥 옆면 무늬 (0~1 좌표)
     case 'Y': for (let j = 0; j < 5; j++) r(D, 0, .16 + j * .17, 1, .03); break;
   }
 }
+/* ---- 대표 랜드마크 전용 그림 (나라별 5곳). 좌표: 가운데 바닥이 원점, y는 위쪽이 +, 폭 약 72 ----
+   도형: p 다각형 / r 사각형 / b 좌우 두 톤 사각형 / c 원 / l 선 */
+const twr = (c, band) => [['p', c, -26, 0, -17, 0, -8, 30, 8, 30, 17, 0, 26, 0, 10, 36, 5, 64, 2, 100, -2, 100, -5, 64, -10, 36], ['r', band, -12, 30, 24, 5], ['r', band, -7, 62, 14, 4], ['r', c, -.9, 100, 1.8, 12]];
+const SPR = {
+  'Eiffel Tower': twr('#8a6a4a', '#6e5236'),
+  'Tokyo Tower': [...twr('#e8452c', '#ffffff'), ['r', '#ffffff', -4, 80, 8, 6]],
+  'Tokyo Skytree': [['p', '#cfd8e6', -7, 0, 7, 0, 3, 80, -3, 80], ['p', '#aab7cc', 0, 0, 7, 0, 3, 80, 0, 80], ['r', '#8fa3bf', -6, 80, 12, 5], ['r', '#8fa3bf', -5, 88, 10, 4], ['r', '#cfd8e6', -1, 92, 2, 22]],
+  'N Seoul Tower': [['p', '#6fa86a', -30, 0, 30, 0, 14, 16, -14, 16], ['r', '#e8e8ee', -2.5, 16, 5, 50], ['p', '#7fb0d8', -9, 66, 9, 66, 7, 76, -7, 76], ['r', '#e8e8ee', -5, 76, 10, 4], ['r', '#d94a4a', -1, 80, 2, 26]],
+  'Lotte World Tower': [['p', '#bcd3e6', -10, 0, 10, 0, 3, 108, 0, 114, -3, 108], ['p', '#8fb2cf', 0, 0, 10, 0, 3, 108, 0, 114]],
+  'Cheomseongdae Observatory': [['p', '#b9b2a4', -14, 0, 14, 0, 13, 20, 9, 44, 8, 56, -8, 56, -9, 44, -13, 20], ['p', '#9c9587', 0, 0, 14, 0, 13, 20, 9, 44, 8, 56, 0, 56], ['r', '#8f887a', -10, 56, 20, 4], ['r', '#3a3540', -3, 30, 6, 6]],
+  'Gyeongbokgung Palace': [['r', '#cfc8ba', -30, 0, 60, 6], ['b', '#c4553d', '#a03f2c', -24, 6, 48, 14], ['r', '#3f8f7a', -24, 17, 48, 3], ['p', '#3d4a5c', -36, 20, 36, 20, 26, 29, -26, 29], ['r', '#c4553d', -18, 29, 36, 8], ['p', '#3d4a5c', -32, 37, 32, 37, 18, 50, -18, 50]],
+  'Hallasan Mountain': [['p', '#6f8f6a', -34, 0, 34, 0, 16, 30, 6, 36, -6, 36, -16, 30], ['p', '#587a55', 0, 0, 34, 0, 16, 30, 6, 36, 0, 36], ['p', '#ffffff', -16, 30, -6, 36, 6, 36, 16, 30, 8, 27, 0, 31, -8, 27]],
+  'Mount Fuji': [['p', '#5f7fb8', -36, 0, 36, 0, 10, 48, -10, 48], ['p', '#4c69a0', 0, 0, 36, 0, 10, 48, 0, 48], ['p', '#ffffff', -10, 48, 10, 48, 17, 34, 10, 38, 4, 32, -3, 38, -9, 32, -17, 34]],
+  'Fushimi Inari Shrine': [['r', '#e8452c', -16, 0, 5, 42], ['r', '#c9361f', 11, 0, 5, 42], ['r', '#e8452c', -20, 30, 40, 4], ['p', '#e8452c', -26, 42, 26, 42, 28, 48, -28, 48], ['p', '#2b2b33', -28, 48, 28, 48, 31, 52, -31, 52]],
+  'Himeji Castle': [['p', '#9a958a', -26, 0, 26, 0, 20, 14, -20, 14], ['b', '#f4f2ec', '#dcd8cc', -18, 14, 36, 12], ['p', '#5a6472', -24, 26, 24, 26, 16, 32, -16, 32], ['b', '#f4f2ec', '#dcd8cc', -12, 32, 24, 10], ['p', '#5a6472', -17, 42, 17, 42, 10, 48, -10, 48], ['b', '#f4f2ec', '#dcd8cc', -7, 48, 14, 8], ['p', '#5a6472', -12, 56, 12, 56, 0, 67]],
+  'Statue of Liberty': [['b', '#cfc6b0', '#b3a98f', -12, 0, 24, 28], ['p', '#6fb3a0', -7, 28, 7, 28, 5, 62, -5, 62], ['p', '#5a9c8a', 0, 28, 7, 28, 5, 62, 0, 62], ['c', '#6fb3a0', 0, 66, 4.5], ['p', '#6fb3a0', -5, 69, -7, 76, -2.5, 71, 0, 78, 2.5, 71, 7, 76, 5, 69], ['p', '#6fb3a0', 3, 56, 6.5, 56, 11, 82, 7.5, 82], ['c', '#f5c542', 9.5, 86, 3.5]],
+  'Empire State Building': [['b', '#d6cfc0', '#b5ad9c', -14, 0, 28, 40], ['b', '#d6cfc0', '#b5ad9c', -10, 40, 20, 30], ['b', '#d6cfc0', '#b5ad9c', -6, 70, 12, 18], ['b', '#d6cfc0', '#b5ad9c', -3, 88, 6, 8], ['r', '#b5ad9c', -1, 96, 2, 18]],
+  'Golden Gate Bridge': [['r', '#d9482b', -22, 0, 5, 60], ['r', '#b93a20', 17, 0, 5, 60], ['r', '#d9482b', -22, 42, 5, 2], ['r', '#d9482b', -36, 18, 72, 4], ['l', '#d9482b', 1.6, -36, 22, -19.5, 60, -10, 36, 0, 28, 10, 36, 19.5, 60, 36, 22]],
+  'Gateway Arch': [['l', '#cfd6de', 5, -24, 0, -21, 30, -15, 56, -7, 72, 0, 76, 7, 72, 15, 56, 21, 30, 24, 0], ['l', '#ffffff', 1.5, -24, 0, -21, 30, -15, 56, -7, 72, 0, 76]],
+  'Space Needle': [['p', '#e6e6ea', -10, 0, -6, 0, -1, 60, 1, 60, 6, 0, 10, 0, 2, 62, -2, 62], ['p', '#f0a13a', -12, 62, 12, 62, 16, 66, -16, 66], ['p', '#e6e6ea', -16, 66, 16, 66, 12, 72, -12, 72], ['r', '#c9c9d2', -5, 72, 10, 4], ['r', '#e6e6ea', -.8, 76, 1.6, 18]],
+  'Arc de Triomphe': [['b', '#e6d9bf', '#cbbd9f', -24, 0, 48, 50], ['p', '#7a6c55', -9, 0, 9, 0, 9, 24, 6, 31, 0, 34, -6, 31, -9, 24], ['r', '#bfae8c', -26, 40, 52, 3], ['r', '#bfae8c', -26, 50, 52, 4]],
+  'Louvre Museum': [['p', '#bfe3f2', -30, 0, 6, 0, 0, 40], ['p', '#8fc4dd', 6, 0, 30, 0, 0, 40], ['l', '#ffffff', .8, -20, 13, 4, 13, 20, 13], ['l', '#ffffff', .8, -10, 27, 2, 27, 10, 27], ['l', '#ffffff', .8, -12, 0, 0, 40, 18, 0]],
+  'Notre-Dame Cathedral': [['b', '#e2d8c4', '#c4b99f', -22, 0, 16, 56], ['b', '#e2d8c4', '#c4b99f', 6, 0, 16, 56], ['r', '#d6cbb5', -6, 0, 12, 36], ['c', '#5b6fa8', 0, 26, 5], ['r', '#6a5c48', -16.5, 0, 5, 11], ['r', '#6a5c48', -2.5, 0, 5, 13], ['r', '#6a5c48', 11.5, 0, 5, 11], ['p', '#5a6472', -1.8, 36, 1.8, 36, 0, 76]],
+  'Mont Saint-Michel': [['p', '#8f9a7a', -34, 0, 34, 0, 22, 18, -22, 18], ['r', '#cfc4a8', -24, 6, 48, 8], ['p', '#d9cdb0', -18, 18, 18, 18, 12, 34, -12, 34], ['b', '#e2d8c4', '#c4b99f', -8, 34, 16, 16], ['p', '#5a6472', -9, 50, 9, 50, 0, 57], ['p', '#5a6472', -1.6, 56, 1.6, 56, 0, 86]],
+  'Great Pyramid of Giza': [['p', '#ecd08a', -36, 0, 8, 0, 0, 52], ['p', '#c9a655', 8, 0, 36, 0, 0, 52]],
+  'Step Pyramid of Djoser': [['b', '#e6cd8c', '#c9a655', -34, 0, 68, 9], ['b', '#e6cd8c', '#c9a655', -28, 9, 56, 9], ['b', '#e6cd8c', '#c9a655', -22, 18, 44, 9], ['b', '#e6cd8c', '#c9a655', -16, 27, 32, 9], ['b', '#e6cd8c', '#c9a655', -10, 36, 20, 9], ['b', '#e6cd8c', '#c9a655', -5, 45, 10, 6]],
+  'Great Sphinx': [['p', '#d9b872', -32, 0, 26, 0, 26, 10, 8, 15, -24, 13, -32, 6], ['r', '#c9a655', 16, 0, 18, 6], ['p', '#c9a655', 4, 12, 26, 12, 23, 34, 7, 34], ['p', '#e3c684', 8, 15, 22, 15, 23, 31, 20, 39, 10, 39, 7, 31], ['c', '#5a4a2a', 12.5, 29, 1.2], ['c', '#5a4a2a', 18.5, 29, 1.2], ['r', '#5a4a2a', 13, 22, 5, 1.2]],
+  'Karnak Temple': [['p', '#e3c684', -24, 0, -15, 0, -17, 70, -19.5, 77, -22, 70], ['b', '#e9d7a4', '#cdb67a', -6, 0, 8, 40], ['b', '#e9d7a4', '#cdb67a', 7, 0, 8, 40], ['b', '#e9d7a4', '#cdb67a', 20, 0, 8, 40], ['r', '#c9a655', -8, 40, 38, 6]],
+  'Abu Simbel': [['p', '#d9a565', -32, 0, 32, 0, 26, 50, -26, 50], ['r', '#b8843f', -26, 50, 52, 4], ['r', '#6a4a2a', -4, 0, 8, 16], ...[-24, -13, 7, 18].flatMap(x => [['r', '#c08a4a', x, 0, 7, 26], ['c', '#c08a4a', x + 3.5, 30, 3.8]])],
+  'Sydney Opera House': [['r', '#b9a58a', -34, 0, 68, 6], ['p', '#f7f5ee', -30, 6, -8, 6, -24, 40], ['p', '#e4e0d4', -16, 6, 10, 6, -6, 52], ['p', '#f7f5ee', 0, 6, 22, 6, 12, 38], ['p', '#e4e0d4', 16, 6, 32, 6, 28, 24]],
+  'Sydney Harbour Bridge': [['b', '#cfc6b0', '#b3a98f', -36, 0, 8, 26], ['b', '#cfc6b0', '#b3a98f', 28, 0, 8, 26], ['r', '#6b7480', -36, 16, 72, 3], ['l', '#6b7480', 3, -28, 18, -18, 36, -8, 46, 0, 49, 8, 46, 18, 36, 28, 18], ...[[-14, 21], [-5, 28], [4, 28], [13, 21]].map(([x, h]) => ['r', '#6b7480', x, 19, 1, h])],
+  'Sydney Tower Eye': [['r', '#d8d8de', -2, 0, 4, 70], ['p', '#e3b23c', -9, 70, 9, 70, 11, 78, 7, 86, -7, 86, -11, 78], ['r', '#d8d8de', -1, 86, 2, 20]],
+  'Uluru': [['p', '#c8552e', -36, 0, 36, 0, 32, 14, 22, 22, -6, 24, -26, 20, -34, 10], ['p', '#a8431f', 2, 0, 36, 0, 32, 14, 22, 22, 6, 23]],
+  'Twelve Apostles': [['r', '#6fc3e0', -36, 0, 72, 4], ['p', '#d9b57a', -28, 0, -14, 0, -16, 30, -26, 34], ['p', '#c49c5e', -6, 0, 8, 0, 6, 44, -4, 46], ['p', '#d9b57a', 16, 0, 28, 0, 27, 22, 18, 26]]
+};
+function sprite(key, x, y, k) {
+  const sh = SPR[key]; if (!sh) return;
+  ctx.fillStyle = 'rgba(20,10,40,.16)'; ctx.beginPath(); ctx.ellipse(x, y, 30 * k, 7 * k, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, -k); ctx.lineJoin = ctx.lineCap = 'round';
+  for (const s of sh) {
+    const poly = (c, pts) => { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.fill(); };
+    if (s[0] === 'p') poly(s[1], s.slice(2));
+    else if (s[0] === 'r') { ctx.fillStyle = s[1]; ctx.fillRect(s[2], s[3], s[4], s[5]); }
+    else if (s[0] === 'b') { ctx.fillStyle = s[1]; ctx.fillRect(s[3], s[4], s[5] / 2 + .3, s[6]); ctx.fillStyle = s[2]; ctx.fillRect(s[3] + s[5] / 2, s[4], s[5] / 2, s[6]); }
+    else if (s[0] === 'c') { ctx.fillStyle = s[1]; ctx.beginPath(); ctx.arc(s[2], s[3], s[4], 0, 7); ctx.fill(); }
+    else if (s[0] === 'l') { ctx.strokeStyle = s[1]; ctx.lineWidth = s[2]; ctx.beginPath(); for (let i = 3; i < s.length; i += 2) ctx.lineTo(s[i], s[i + 1]); ctx.stroke(); }
+  }
+  ctx.restore();
+}
 const Trip = Object.assign(Object.create(Leap), {
   id: 'trip', name: '세계 여행', per: 9999, start: 0, flat: true, hint: '꾹 눌러 다음 랜드마크로 점프!', country: COUNTRIES[0],
   init() {
@@ -654,7 +703,7 @@ const Trip = Object.assign(Object.create(Leap), {
     this.h = { u: 0, v: 0, y: 0, c: 0, air: false, t: 0, rot: 0, dead: false, fall: 0, sgn: 1 };
     this.cam(1); G.camX = 0;
   },
-  add(u, v, a, lm) { const ty = TYPES[lm.t]; this.pl.push({ u, v, a, i: this.n++, hh: ty[3], round: 'MNW'.includes(lm.t), pop: 1, ct: ty[0], cl: ty[1], cr: ty[2], ac: css(P.ac), lm }); },
+  add(u, v, a, lm) { const ty = TYPES[lm.t]; if (SPR[lm.n]) a += 6; this.pl.push({ u, v, a, i: this.n++, hh: ty[3], round: 'MNW'.includes(lm.t), pop: 1, ct: ty[0], cl: ty[1], cr: ty[2], ac: css(P.ac), lm }); },
   gen() {
     const c = this.country; if (this.n > c.list.length) return;
     const l = this.pl[this.pl.length - 1], R = this.rng, d = Math.min(1, this.n / 60), a = lerp(40, 28, d) + R() * 10;
@@ -720,6 +769,7 @@ const Trip = Object.assign(Object.create(Leap), {
       ctx.fillStyle = p.ct; ctx.beginPath(); ctx.moveTo(...Lc); ctx.lineTo(...N); ctx.lineTo(...R); ctx.lineTo(...F); ctx.fill(); by = N[1] + hh;
     }
     ctx.strokeStyle = p.ac; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y, a * .3 * 1.2247, a * .3 * .7071, 0, 0, 7); ctx.stroke();
+    if (SPR[p.lm.n]) { const [qx, qy] = P2(a * .42, a * .42, -off); sprite(p.lm.n, qx, qy, a / 36); }     // 대표 랜드마크는 발판 뒤쪽에 전용 그림을 세운다
     // 기둥 아래 영어 이름
     const words = p.lm.n.split(' '), lines = ['']; words.forEach(w => { const L = lines.length - 1; if (lines[L] && (lines[L] + ' ' + w).length > 15) lines.push(w); else lines[L] = lines[L] ? lines[L] + ' ' + w : w; });
     if (p.pop < .5) this.labels.push([lines, x, by]);       // 이름은 발판에 가리지 않게 맨 위에 따로 그린다
@@ -970,7 +1020,7 @@ if (/^\d{4}$/.test(QS.get('room') || '')) Net.join(QS.get('room'));
 renderRoom();
 
 pal(); buildMenu(); requestAnimationFrame(frame);
-window.__otw = { G, GAMES, start, press, release, Net, Trip, COUNTRIES };   // 자동 테스트용
+window.__otw = { G, GAMES, start, press, release, Net, Trip, COUNTRIES, SPR, sprite };   // 자동 테스트용
 </script>
 </body>
 </html>
