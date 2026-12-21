@@ -51,6 +51,22 @@ input::placeholder{color:rgba(255,255,255,.6)}
 #rank{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
 #rank .chip{font-size:15px;padding:7px 12px;text-align:left}
 #count{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:150px;text-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:none}
+#map{padding-top:16px}
+.maphead{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.maphead b{flex:1;font-size:24px;font-weight:400}
+#mapProg{font-size:14px;opacity:.9}
+#mapScroll{width:100%;max-width:440px;overflow-x:auto;border-radius:22px;background:rgba(10,20,60,.35);border:1.5px solid rgba(255,255,255,.25);touch-action:pan-x pan-y;flex:0 0 auto}
+#world{display:block;width:900px;height:346px}
+#land path{fill:rgba(255,255,255,.2);stroke:rgba(255,255,255,.25);stroke-width:.4}
+#land path.open{fill:#ffd166}
+#land path.done{fill:#7dffb0}
+.pin{cursor:pointer}
+.pin circle{fill:#ff5d73;stroke:#fff;stroke-width:2.5}
+.pin.done circle{fill:#1fbf6b}
+.pin text{font:13px 'Jua',sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(20,10,40,.7);stroke-width:3px}
+#mapTip{font-family:system-ui,sans-serif;font-size:12px;opacity:.85;margin:8px 0 10px;text-align:center}
+#clist{width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px}
+.card.big{background:rgba(255,209,102,.32);border-color:#ffd166}
 #back{position:fixed;left:12px;top:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.22);color:#fff;font-size:22px;font-family:system-ui;cursor:pointer}
 </style>
 </head>
@@ -74,6 +90,12 @@ input::placeholder{color:rgba(255,255,255,.6)}
   </div>
   <div id="cards"></div>
   <p class="foot">SAMPLE BUILD · 누르는 길이가 전부입니다</p>
+</div>
+<div id="map" class="ov hide">
+  <div class="maphead"><button class="btn sm ghost" id="mapBack">‹ 메뉴</button><b>세계 여행</b><span id="mapProg"></span></div>
+  <div id="mapScroll"><svg id="world" viewBox="0 14 720 277" aria-label="세계 지도"><g id="land"></g><g id="pins"></g></svg></div>
+  <div id="mapTip"></div>
+  <div id="clist"></div>
 </div>
 <div id="over" class="ov hide">
   <div class="panel">
@@ -590,9 +612,182 @@ const Rocket = {
 
 const GAMES = [Leap, Glide, Tank, Swing, Rocket];
 
+/* ============ 세계 여행 — 나라별 랜드마크 30곳을 점프로 여행 (친구와 협동) ============ */
+// 기둥 종류: [윗면색, 왼쪽면, 오른쪽면, 높이]  T탑 P궁·사원 G문 M산 B다리 S현대건물 C성 U석조건물 A기념물 N자연 W물 Y피라미드
+const TYPES = {
+  T: ['#f1ece4', '#b9773f', '#8a5326', 112], P: ['#efe2c4', '#c4553d', '#8f3528', 62], G: ['#eadfc8', '#c9b48a', '#a08a62', 70], M: ['#f4f8fb', '#7c8f7a', '#566a58', 84],
+  B: ['#d8dde3', '#c2553f', '#8e3a2b', 60], S: ['#dfeaf2', '#5b8fb5', '#39627f', 120], C: ['#e3ded3', '#a8a294', '#7d786c', 74], U: ['#f3efe6', '#d9d2c2', '#b0a894', 66],
+  A: ['#dfe7e2', '#7fa596', '#567a6c', 56], N: ['#a6d68f', '#b08d5c', '#86683f', 50], W: ['#9fdcf0', '#4a9cc0', '#2f7397', 46], Y: ['#f3e3b4', '#d9b872', '#b08f4c', 78]
+};
+const COUNTRIES = [
+  { cc: 'KR', id: '410', ko: '한국', en: 'KOREA', bio: 0, lon: 127.8, lat: 36.3, list: "Gyeongbokgung Palace|P;N Seoul Tower|T;Bukchon Hanok Village|P;Changdeokgung Palace|P;Gwanghwamun Gate|G;Lotte World Tower|S;Dongdaemun Design Plaza|S;Namdaemun Gate|G;Cheonggyecheon Stream|W;Banpo Rainbow Bridge|B;Jongmyo Shrine|P;Suwon Hwaseong Fortress|C;Korean Folk Village|P;DMZ Panmunjom|A;Nami Island|N;Seoraksan Mountain|M;Gyeongpo Beach|N;Andong Hahoe Village|P;Bulguksa Temple|P;Seokguram Grotto|A;Cheomseongdae Observatory|T;Haeinsa Temple|P;Jeonju Hanok Village|P;Boseong Green Tea Fields|N;Suncheon Bay Wetland|W;Haeundae Beach|N;Gwangan Bridge|B;Gamcheon Culture Village|P;Hallasan Mountain|M;Seongsan Ilchulbong Peak|M" },
+  { cc: 'JP', id: '392', ko: '일본', en: 'JAPAN', bio: 2, lon: 138.5, lat: 36.5, list: "Tokyo Tower|T;Senso-ji Temple|P;Tokyo Skytree|T;Shibuya Crossing|S;Meiji Shrine|P;Imperial Palace|C;Rainbow Bridge|B;Great Buddha of Kamakura|A;Mount Fuji|M;Hakone Shrine Torii|G;Matsumoto Castle|C;Shirakawa-go Village|P;Kenrokuen Garden|N;Nagoya Castle|C;Ise Grand Shrine|P;Fushimi Inari Shrine|G;Kinkaku-ji Golden Pavilion|P;Kiyomizu-dera Temple|P;Arashiyama Bamboo Grove|N;Todai-ji Temple|P;Osaka Castle|C;Dotonbori|S;Tsutenkaku Tower|T;Himeji Castle|C;Itsukushima Shrine|G;Hiroshima Peace Memorial|U;Tottori Sand Dunes|N;Sapporo Clock Tower|T;Shuri Castle|C;Mount Aso|M" },
+  { cc: 'US', id: '840', ko: '미국', en: 'USA', bio: 4, lon: -98, lat: 39, list: "Statue of Liberty|A;Empire State Building|S;Brooklyn Bridge|B;Times Square|S;Central Park|N;Niagara Falls|W;Liberty Bell|A;White House|U;Lincoln Memorial|U;Washington Monument|T;US Capitol|U;Walt Disney World|C;Kennedy Space Center|T;French Quarter|U;Gateway Arch|G;Willis Tower|S;Cloud Gate|A;Mount Rushmore|M;Old Faithful Yellowstone|W;Arches National Park|G;Monument Valley|M;Grand Canyon|M;Las Vegas Strip|S;Hoover Dam|C;Hollywood Sign|A;Golden Gate Bridge|B;Alcatraz Island|N;Yosemite Half Dome|M;Space Needle|T;Diamond Head|M" },
+  { cc: 'FR', id: '250', ko: '프랑스', en: 'FRANCE', bio: 5, lon: 2.5, lat: 46.5, list: "Eiffel Tower|T;Arc de Triomphe|G;Louvre Museum|Y;Notre-Dame Cathedral|U;Sacre-Coeur Basilica|U;Champs-Elysees|U;Palais Garnier|U;Pantheon|U;Musee d'Orsay|U;Centre Pompidou|S;Grande Arche de la Defense|G;Palace of Versailles|P;Disneyland Paris|C;Chateau de Chambord|C;Chateau de Chenonceau|C;Mont Saint-Michel|C;Etretat Cliffs|M;Normandy D-Day Beaches|N;Reims Cathedral|U;Strasbourg Cathedral|U;Mont Blanc|M;Lake Annecy|W;Fourviere Basilica|U;Pont du Gard|B;Palais des Papes|C;Carcassonne Citadel|C;Millau Viaduct|B;Dune of Pilat|N;Promenade des Anglais|N;Cannes Palais des Festivals|S" },
+  { cc: 'EG', id: '818', ko: '이집트', en: 'EGYPT', bio: 1, lon: 30, lat: 26.5, list: "Great Pyramid of Giza|Y;Great Sphinx|A;Pyramid of Khafre|Y;Pyramid of Menkaure|Y;Grand Egyptian Museum|U;Cairo Tower|T;Cairo Citadel|C;Al-Azhar Mosque|U;Mosque of Ibn Tulun|U;Khan el-Khalili Bazaar|G;Step Pyramid of Djoser|Y;Bent Pyramid|Y;Red Pyramid|Y;Bibliotheca Alexandrina|S;Citadel of Qaitbay|C;Montaza Palace|P;Suez Canal|W;Saint Catherine's Monastery|C;Mount Sinai|M;Ras Mohammed Reef|W;Siwa Oasis|N;White Desert|M;Abydos Temple|U;Dendera Temple|U;Karnak Temple|U;Luxor Temple|U;Valley of the Kings|M;Temple of Hatshepsut|U;Philae Temple|U;Abu Simbel|A" },
+  { cc: 'AU', id: '036', ko: '호주', en: 'AUSTRALIA', bio: 3, lon: 134, lat: -25, list: "Sydney Opera House|S;Sydney Harbour Bridge|B;Bondi Beach|N;Sydney Tower Eye|T;Three Sisters Blue Mountains|M;Parliament House Canberra|U;Australian War Memorial|U;Flinders Street Station|U;Melbourne Cricket Ground|S;Royal Exhibition Building|U;Great Ocean Road|N;Twelve Apostles|M;Phillip Island|N;Port Arthur|C;Cradle Mountain|M;Wineglass Bay|W;Adelaide Oval|S;Kangaroo Island|N;Barossa Valley|N;Uluru|M;Kata Tjuta|M;Kings Canyon|M;Kakadu National Park|N;Daintree Rainforest|N;Great Barrier Reef|W;Whitsunday Islands|N;K'gari Fraser Island|N;Surfers Paradise|S;Wave Rock|M;The Pinnacles Desert|M" },
+];
+COUNTRIES.forEach(c => c.list = c.list.split(';').map(s => { const [n, t] = s.split('|'); return { n, t }; }));
+let TRIP = {}; try { TRIP = JSON.parse(localStorage.getItem('otw_trip') || '{}'); } catch (e) { }
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function decor(t) {            // 기둥 옆면 무늬 (0~1 좌표)
+  const D = 'rgba(20,10,40,.22)', Lt = 'rgba(255,255,255,.4)', r = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  const arch = (c, w, top) => { ctx.fillStyle = D; ctx.beginPath(); ctx.moveTo(c - w, 1); ctx.lineTo(c - w, top); ctx.arc(c, top, w, Math.PI, 0); ctx.lineTo(c + w, 1); ctx.fill(); };
+  switch (t) {
+    case 'T': [.18, .42, .66].forEach(y => r(D, 0, y, 1, .035)); r(D, .22, 0, .05, 1); r(D, .73, 0, .05, 1); break;
+    case 'P': r(D, 0, 0, 1, .12); for (let i = 0; i < 3; i++) r(D, .12 + i * .3, .34, .16, .66); break;
+    case 'G': arch(.5, .23, .55); r(Lt, 0, .06, 1, .06); break;
+    case 'B': arch(.27, .17, .6); arch(.73, .17, .6); r(Lt, 0, .08, 1, .06); break;
+    case 'S': for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) r(Lt, .12 + i * .28, .05 + j * .135, .2, .07); break;
+    case 'C': for (let i = 0; i < 3; i++) r(D, .06 + i * .34, 0, .2, .09); for (let j = 0; j < 4; j++) r(D, 0, .28 + j * .18, 1, .018); r(D, .44, .4, .12, .26); break;
+    case 'U': r(Lt, 0, 0, 1, .13); for (let i = 0; i < 4; i++) r(Lt, .1 + i * .24, .2, .1, .8); break;
+    case 'A': r(D, 0, 0, 1, .09); r(D, 0, .84, 1, .16); r(Lt, .3, .3, .4, .32); break;
+    case 'Y': for (let j = 0; j < 5; j++) r(D, 0, .16 + j * .17, 1, .03); break;
+  }
+}
+const Trip = Object.assign(Object.create(Leap), {
+  id: 'trip', name: '세계 여행', per: 9999, start: 0, flat: true, hint: '꾹 눌러 다음 랜드마크로 점프!', country: COUNTRIES[0],
+  init() {
+    const c = this.country; this.rng = mulberry(c.cc.charCodeAt(0) * 131 + c.cc.charCodeAt(1));
+    this.n = 0; this.pl = []; this.cx = this.cy = 0; this.streak = 0; this.down = 0; this.done = false;
+    this.add(0, 0, 50, { n: c.en + ' START', t: 'A' }); this.cur = this.pl[0]; this.cur.pop = 0; this.gen();
+    this.h = { u: 0, v: 0, y: 0, c: 0, air: false, t: 0, rot: 0, dead: false, fall: 0, sgn: 1 };
+    this.cam(1); G.camX = 0;
+  },
+  add(u, v, a, lm) { const ty = TYPES[lm.t]; this.pl.push({ u, v, a, i: this.n++, hh: ty[3], round: 'MNW'.includes(lm.t), pop: 1, ct: ty[0], cl: ty[1], cr: ty[2], ac: css(P.ac), lm }); },
+  gen() {
+    const c = this.country; if (this.n > c.list.length) return;
+    const l = this.pl[this.pl.length - 1], R = this.rng, d = Math.min(1, this.n / 60), a = lerp(40, 28, d) + R() * 10;
+    const dist = Math.min(l.a + a + 16 + R() * 130, VW * .5), dir = R() < .5;
+    this.add(l.u + (dir ? dist : 0), l.v + (dir ? 0 : dist), a, c.list[this.n - 1]);
+  },
+  total() { return this.country.list.length; },
+  allies() { if (!Net.room) return 0; const now = Date.now(), cc = this.country.cc; return Object.values(Net.peers).filter(p => p.g === 'trip' && p.c === cc && (p.st === 'play' || p.st === 'clear') && now - p.ts < 3000).length; },
+  netState() { return this.done ? 'clear' : this.down > 0 ? 'down' : G.state; },
+  scoreText() { return G.score + '/' + this.total(); },
+  subText() { return this.country.ko + ' · ' + (this.cur.i ? this.cur.lm.n : '출발!'); },
+  update(dt) {
+    const h = this.h;
+    for (const p of this.pl) p.pop = Math.max(0, p.pop - dt * 3.5);
+    if (h.dead) { h.fall += dt; h.y = -900 * h.fall * h.fall; h.rot += dt * 8 * h.sgn; }
+    if (this.down > 0) {                    // 쓰러진 상태: 친구가 살아 있으면 3초 뒤 그 자리에서 부활, 모두 쓰러지면 처음부터
+      if (!this.allies()) { this.down = 0; this.wiped = true; die(); }
+      else if ((this.down -= dt) <= 0) {
+        this.down = 0; Object.assign(h, { u: this.cur.u, v: this.cur.v, y: 0, c: 0, air: false, dead: false, fall: 0, rot: 0 });
+        const [x, y] = this.pr(h.u, h.v); burst(x, y - 10, css(P.ac), 16, 180); G.floats.push({ x, y: y - 50, txt: '부활!', life: 1.2 }); beep(523, .12, 'triangle', .1, 1046);
+      }
+    } else if (!h.dead && !h.air) { if (G.held) h.c = Math.min(1, h.c + dt / 1.1); }
+    else if (!h.dead) {
+      h.t = Math.min(1, h.t + dt / h.dur); h.u = lerp(h.from.u, h.to.u, h.t); h.v = lerp(h.from.v, h.to.v, h.t);
+      h.y = h.hgt * 4 * h.t * (1 - h.t); h.rot = h.t * 6.283 * h.sgn;
+      if (h.t >= 1) {
+        h.air = false; h.rot = 0; h.y = 0; const n = this.next(), [x, y] = this.pr(h.u, h.v);
+        if (n !== this.cur && this.on(n, h.u, h.v)) {
+          const perfect = Math.hypot(h.u - n.u, h.v - n.v) < n.a * .3;
+          this.cur = n; G.score = n.i; burst(x, y, CREAM, 7, 90); beep(perfect ? 988 : 660, .12, 'triangle', .1, perfect ? 1480 : 880);
+          G.floats.push({ x, y: y - 50, txt: perfect ? 'PERFECT!' : n.i + '/' + this.total(), life: 1 });
+          if (n.i >= this.total()) {
+            this.done = true; G.state = 'dying'; G.overT = 1.6; G.held = false;
+            burst(x, y - 20, css(P.ac), 30, 300); burst(x, y - 20, CREAM, 20, 220); [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => beep(f, .25, 'triangle', .1), k * 130));
+          } else { this.gen(); this.pl = this.pl.filter(q => q.i >= n.i - 3); }
+        } else if (this.on(this.cur, h.u, h.v)) { beep(160, .08, 'sine', .08); }
+        else { h.dead = true; this.wiped = false; if (this.allies()) { this.down = 3; G.held = false; G.shake = 8; beep(200, .3, 'sawtooth', .08, 60); } else { this.wiped = Net.room && Object.values(Net.peers).some(p => p.g === 'trip'); die(); } }
+      }
+    }
+    this.cam(1 - Math.exp(-5 * dt));
+  },
+  up() { if (this.down > 0 || this.done) return; Leap.up.call(this); },
+  plat(p, off) {
+    const a = p.a, t = p.lm.t, lift = p.pop * p.pop * 90, P2 = (du, dv, h) => this.pr(p.u + du, p.v + dv, h + lift), hh = p.hh - off;
+    ctx.globalAlpha = 1 - p.pop;
+    ctx.fillStyle = 'rgba(20,10,40,.13)'; ctx.beginPath();
+    const [gx, gy] = this.pr(p.u, p.v, -p.hh);
+    if (p.round) ctx.ellipse(gx - a * .8, gy + a * .15, a * 1.22, a * .707, 0, 0, 7);
+    else[[-a, a], [-a, -a], [a, -a], [a, a]].forEach(([du, dv]) => { const [x, y] = this.pr(p.u + du, p.v + dv, -p.hh); ctx.lineTo(x - a * .8, y + a * .15); });
+    ctx.fill();
+    const [x, y] = P2(0, 0, -off); let by;
+    if (p.round) {
+      const rx = a * 1.2247, ry = a * .7071, g = ctx.createLinearGradient(x - rx, 0, x + rx, 0); g.addColorStop(0, p.cl); g.addColorStop(1, p.cr);
+      const band = (h0, h1, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - rx, y + h0); ctx.lineTo(x - rx, y + h1); ctx.ellipse(x, y + h1, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(x + rx, y + h0); ctx.ellipse(x, y + h0, rx, ry, 0, 0, Math.PI, false); ctx.fill(); };
+      band(0, hh, g);
+      if (t === 'M') band(0, 14, 'rgba(255,255,255,.8)'); else if (t === 'W') { band(hh * .35, hh * .45, 'rgba(255,255,255,.35)'); band(hh * .7, hh * .78, 'rgba(255,255,255,.25)'); } else band(0, 9, 'rgba(60,140,70,.75)');
+      ctx.fillStyle = p.ct; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); by = y + hh + ry;
+    } else {
+      const Lc = P2(-a, a, -off), N = P2(-a, -a, -off), R = P2(a, -a, -off), F = P2(a, a, -off);
+      const face = (A, B, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.lineTo(B[0], B[1] + hh); ctx.lineTo(A[0], A[1] + hh); ctx.fill(); ctx.save(); ctx.transform(B[0] - A[0], B[1] - A[1], 0, hh, A[0], A[1]); decor(t); ctx.restore(); };
+      face(Lc, N, p.cl); face(N, R, p.cr);
+      if (t === 'P') { const e = a + 7, q = (du, dv) => P2(du, dv, -off - 3); ctx.fillStyle = '#3d4a5c'; ctx.beginPath(); [[-e, e], [-e, -e], [e, -e], [e, e]].forEach(([du, dv]) => ctx.lineTo(...q(du, dv))); ctx.fill(); }
+      ctx.fillStyle = p.ct; ctx.beginPath(); ctx.moveTo(...Lc); ctx.lineTo(...N); ctx.lineTo(...R); ctx.lineTo(...F); ctx.fill(); by = N[1] + hh;
+    }
+    ctx.strokeStyle = p.ac; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y, a * .3 * 1.2247, a * .3 * .7071, 0, 0, 7); ctx.stroke();
+    // 기둥 아래 영어 이름
+    const words = p.lm.n.split(' '), lines = ['']; words.forEach(w => { const L = lines.length - 1; if (lines[L] && (lines[L] + ' ' + w).length > 15) lines.push(w); else lines[L] = lines[L] ? lines[L] + ' ' + w : w; });
+    if (p.pop < .5) this.labels.push([lines, x, by]);       // 이름은 발판에 가리지 않게 맨 위에 따로 그린다
+    ctx.globalAlpha = 1;
+  },
+  draw() {
+    this.labels = []; Leap.draw.call(this);
+    ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+    ctx.strokeStyle = G.dark ? 'rgba(255,255,255,.85)' : 'rgba(20,10,40,.6)'; ctx.fillStyle = G.dark ? '#2b2048' : '#fff';
+    for (const [lines, x, by] of this.labels) lines.forEach((t, k) => { ctx.strokeText(t, x, by + 15 + k * 13); ctx.fillText(t, x, by + 15 + k * 13); });
+    if (!Net.room) return; const cc = this.country.cc; let k = 0;        // 같은 나라를 여행 중인 친구를 반투명으로 표시
+    for (const f of Object.values(Net.peers)) {
+      if (f.g !== 'trip' || f.c !== cc || f.st === 'menu' || f.st === 'over') continue; const p = this.pl.find(q => q.i === f.s); if (!p) continue;
+      const [x, y] = this.pr(p.u - 14 - k * 6, p.v + 14 + k * 6); k++;
+      ctx.globalAlpha = f.st === 'down' ? .25 : .6; drawHero(x, y - 11, { r: 11 }); ctx.globalAlpha = 1;
+      ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = G.dark ? '#2b2048' : '#fff'; ctx.fillText(f.n, x, y - 28);
+    }
+  },
+  hud() { if (this.down > 0) { hudText('친구가 살아 있어요!', VW / 2, VH * .3, 22); hudText(Math.ceil(this.down) + '초 뒤 부활', VW / 2, VH * .3 + 40, 34); } }
+});
+
+/* ---- 세계 지도 화면 ---- */
+let worldReady = false;
+function topoPaths(topo) {       // 지도 데이터(TopoJSON)를 SVG 경로로 변환. 경도·위도 1도 = 2픽셀
+  const [sx, sy] = topo.transform.scale, [tx, ty] = topo.transform.translate;
+  const arcs = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [(x * sx + tx + 180) * 2, (90 - (y * sy + ty)) * 2]; }); });
+  const ring = r => { let pts = []; r.forEach(i => { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; pts = pts.concat(pts.length ? a.slice(1) : a); }); let d = '', px = 0; pts.forEach((p, k) => { d += (k === 0 || Math.abs(p[0] - px) > 300 ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); px = p[0]; }); return d + 'Z'; };
+  return topo.objects.countries.geometries.map(g => ({ id: String(g.id), d: (g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []).map(poly => poly.map(ring).join('')).join('') }));
+}
+const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+async function loadWorld() {
+  if (worldReady) return; worldReady = true;
+  try {
+    const topo = await (await fetch('lib/world.json')).json(), land = $('land');
+    topoPaths(topo).forEach(c => { if (c.d) land.appendChild(svgEl('path', { d: c.d, 'data-id': c.id, 'fill-rule': 'evenodd' })); });
+  } catch (e) { worldReady = false; }
+  renderMap();
+}
+function tripRec(cc) { return TRIP[cc] || { best: 0, clear: false }; }
+function renderMap() {
+  const cleared = COUNTRIES.filter(c => tripRec(c.cc).clear).length;
+  $('mapProg').textContent = cleared + ' / ' + COUNTRIES.length + ' 개국 완료';
+  $('mapTip').textContent = Net.room ? '방 ' + Net.room + ' · 나라를 고르면 방 전체가 함께 출발해요' : '나라를 골라 여행을 시작하세요 · 메뉴에서 방을 만들면 친구와 협동';
+  $('land').querySelectorAll('path').forEach(p => { const c = COUNTRIES.find(k => k.id === p.getAttribute('data-id')); p.setAttribute('class', c ? (tripRec(c.cc).clear ? 'done' : 'open') : ''); });
+  const pins = $('pins'), list = $('clist'); pins.textContent = ''; list.textContent = '';
+  COUNTRIES.forEach(c => {
+    const r = tripRec(c.cc), x = (c.lon + 180) * 2, y = (90 - c.lat) * 2, go = () => { audioInit(); pick(Trip, c.cc); };
+    const g = svgEl('g', { class: 'pin' + (r.clear ? ' done' : '') }); g.appendChild(svgEl('circle', { cx: x, cy: y, r: 9 }));
+    const tx = svgEl('text', c.cc === 'KR' ? { x: x - 12, y: y + 5, 'text-anchor': 'end' } : c.cc === 'JP' ? { x: x + 12, y: y + 5, 'text-anchor': 'start' } : { x, y: y - 13, 'text-anchor': 'middle' }); tx.textContent = c.ko; g.appendChild(tx); g.addEventListener('click', go); pins.appendChild(g);
+    const b = document.createElement('button'); b.className = 'card';
+    const d = document.createElement('div'), nm = document.createElement('b'), sm = document.createElement('small'), bd = document.createElement('i');
+    nm.textContent = c.ko + '  ' + c.en; sm.textContent = '랜드마크 ' + c.list.length + '곳 · ' + c.list[0].n + ' → ' + c.list[c.list.length - 1].n;
+    bd.textContent = r.clear ? '✓ 완료' : r.best + '/' + c.list.length; d.append(nm, sm); b.append(d, bd); b.addEventListener('click', go); list.appendChild(b);
+  });
+}
+function showMap() {
+  G.state = 'menu'; G.game = null; G.held = false;
+  ['menu', 'over', 'back'].forEach(i => $(i).classList.add('hide')); $('map').classList.remove('hide');
+  renderMap(); loadWorld();
+  const sc = $('mapScroll'); if (!sc.dataset.init) { sc.dataset.init = 1; sc.scrollLeft = (127 + 180) * 2 * (sc.scrollWidth / 720) - sc.clientWidth / 2; }
+}
+document.getElementById('mapBack').addEventListener('click', () => toMenu());
+
+
 /* ============ 화면 전환 / 입력 ============ */
 const $ = id => document.getElementById(id);
 const ICONS = {
+  trip: '<circle cx="23" cy="23" r="18" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="23" cy="23" rx="8" ry="18" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 23 H41 M8 14 H38 M8 32 H38" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#ffd166"/>',
   leap: '<rect x="4" y="28" width="14" height="18" rx="3" fill="#fff" opacity=".85"/><rect x="28" y="22" width="14" height="24" rx="3" fill="#fff" opacity=".85"/><path d="M11 22 Q22 2 34 15" stroke="#ffd166" stroke-width="3" fill="none" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="35" cy="14" r="5" fill="#ffd166"/>',
   glide: '<path d="M4 26 L42 12 L24 36 L21 27 Z" fill="#fff" opacity=".9"/><path d="M21 27 L42 12" stroke="#ffd166" stroke-width="3"/><circle cx="10" cy="10" r="3" fill="#ffd166"/>',
   tank: '<rect x="6" y="30" width="30" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="11" y="22" width="18" height="10" rx="4" fill="#fff"/><rect x="24" y="10" width="6" height="18" rx="3" transform="rotate(40 27 26)" fill="#ffd166"/><circle cx="40" cy="9" r="4" fill="#ffd166"/>',
@@ -601,6 +796,9 @@ const ICONS = {
 };
 function buildMenu() {
   $('cards').innerHTML = '';
+  const tb = document.createElement('button'); tb.className = 'card big';
+  tb.innerHTML = `<svg viewBox="0 0 46 46">${ICONS.trip}</svg><div><b>세계 여행</b><small>랜드마크를 점프로 여행하며 지도를 깨요 · 친구와 협동</small></div><i>${COUNTRIES.filter(c => tripRec(c.cc).clear).length}/${COUNTRIES.length}개국</i>`;
+  tb.addEventListener('click', () => { audioInit(); showMap(); }); $('cards').appendChild(tb);
   GAMES.forEach(g => {
     const b = document.createElement('button'); b.className = 'card';
     b.innerHTML = `<svg viewBox="0 0 46 46">${ICONS[g.id]}</svg><div><b>${g.name}</b><small>${g.desc}</small></div><i>BEST ${BEST[g.id] || 0}</i>`;
@@ -608,22 +806,32 @@ function buildMenu() {
     $('cards').appendChild(b);
   });
 }
-function start(g) {
+function start(g, cc) {
+  if (g === Trip) { Trip.country = COUNTRIES.find(c => c.cc === cc) || Trip.country; Trip.start = Trip.country.bio; }
+  $('map').classList.add('hide');
   G.game = g; G.state = 'play'; G.score = 0; G.parts = []; G.floats = []; G.held = false; G.holdT = 0; G.shake = 0; G.banner = 0; G.hintT = 5; G.playT = 0; G.camX = 0;
   setBiome(g.start, true); bio.t = 1; pal(); g.init();
   $('menu').classList.add('hide'); $('over').classList.add('hide'); $('back').classList.remove('hide');
   beep(440, .12, 'triangle', .08, 880);
 }
-function toMenu() { G.state = 'menu'; G.game = null; G.held = false; buildMenu(); $('menu').classList.remove('hide'); $('over').classList.add('hide'); $('back').classList.add('hide'); }
+function toMenu() { $('map').classList.add('hide'); G.state = 'menu'; G.game = null; G.held = false; buildMenu(); $('menu').classList.remove('hide'); $('over').classList.add('hide'); $('back').classList.add('hide'); }
 function showOver() {
+  if (G.game === Trip) {
+    const c = Trip.country, r = TRIP[c.cc] = tripRec(c.cc), n = c.list.length; r.best = Math.max(r.best, G.score); if (Trip.done) r.clear = true;
+    try { localStorage.setItem('otw_trip', JSON.stringify(TRIP)); } catch (e) { }
+    G.state = 'over'; $('gname').textContent = c.ko + ' 여행'; $('sc').textContent = G.score + '/' + n;
+    $('bst').textContent = Trip.done ? '★ 여행 완료! 지도에 표시됐어요' : (Trip.wiped ? '모두 쓰러졌어요 · 처음부터 다시! ' : '') + '최고 ' + r.best + '/' + n;
+    $('home').textContent = '지도로'; $('over').classList.remove('hide'); $('back').classList.add('hide'); return;
+  }
+  $('home').textContent = '다른 게임';
   const g = G.game, old = BEST[g.id] || 0, isNew = G.score > old;
   if (isNew) { BEST[g.id] = G.score; try { localStorage.setItem('otw_best', JSON.stringify(BEST)); } catch (e) { } }
   G.state = 'over'; $('gname').textContent = g.name + ' · ' + BIOMES[bio.b].n; $('sc').textContent = G.score;
   $('bst').textContent = isNew && G.score > 0 ? '★ 새 기록!' : '최고 기록 ' + Math.max(old, G.score);
   $('over').classList.remove('hide'); $('back').classList.add('hide');
 }
-$('retry').addEventListener('click', () => { audioInit(); pick(G.game); });
-$('home').addEventListener('click', toMenu);
+$('retry').addEventListener('click', () => { audioInit(); pick(G.game, Trip.country.cc); });
+$('home').addEventListener('click', () => G.game === Trip ? showMap() : toMenu());
 $('back').addEventListener('click', toMenu);
 function press() { if (G.state !== 'play' || G.held) return; G.held = true; G.holdT = 0; G.hintT = Math.min(G.hintT, .4); G.game.down && G.game.down(); }
 function release() { if (!G.held) return; G.held = false; if (G.state === 'play' && G.game.up) G.game.up(); }
@@ -670,8 +878,8 @@ function frame(now) {
   }
   ctx.restore();
   if (G.game) {
-    hudText(String(G.score), VW / 2, 82, 60);
-    hudText(BIOMES[bio.b].n, VW / 2, 106, 14, .85);
+    hudText(G.game.scoreText ? G.game.scoreText() : String(G.score), VW / 2, 82, 60);
+    hudText(G.game.subText ? G.game.subText() : BIOMES[bio.b].n, VW / 2, 106, 14, .85);
     G.game.hud && G.game.hud();
     if (G.hintT > 0 && G.state === 'play') hudText(G.game.hint, VW / 2, VH * .32, Math.min(20, VW / 21), clamp(G.hintT * 2.5, 0, 1));
     if (G.banner > 0) {
@@ -710,23 +918,23 @@ const Net = {
     c.on('close', retry); c.on('error', retry);
   },
   send(o) { if (this.ok && this.c) try { o.id = this.id; this.c.publish('otw1/' + this.room + '/' + this.id, JSON.stringify(o)); } catch (e) { } },
-  pub() { this.send({ k: 's', n: this.nick(), g: G.game ? G.game.id : '', s: G.score, st: G.state }); },
+  pub() { const g = G.game; this.send({ k: 's', n: this.nick(), g: g ? g.id : '', c: g === Trip ? Trip.country.cc : '', s: G.score, st: g && g.netState ? g.netState() : G.state }); },
   recv(m) {            // 다른 사람이 보낸 값은 믿지 않고 형식을 다시 맞춘다
     if (!m || typeof m !== 'object' || typeof m.id !== 'string' || m.id === this.id || m.id.length > 12) return;
-    if (m.k === 's') this.peers[m.id] = { n: String(m.n || '친구').slice(0, 10), g: String(m.g || ''), s: Math.max(0, Math.floor(+m.s || 0)), st: String(m.st || ''), ts: Date.now() };
+    if (m.k === 's') this.peers[m.id] = { n: String(m.n || '친구').slice(0, 10), g: String(m.g || ''), c: String(m.c || '').slice(0, 2), s: Math.max(0, Math.floor(+m.s || 0)), st: String(m.st || ''), ts: Date.now() };
     else if (m.k === 'bye') delete this.peers[m.id];
-    else if (m.k === 'go') { const g = GAMES.find(x => x.id === m.g); if (g && G.state !== 'play' && G.state !== 'dying' && !counting) countdown(g); }
+    else if (m.k === 'go') { const g = [...GAMES, Trip].find(x => x.id === m.g); if (g && G.state !== 'play' && G.state !== 'dying' && !counting) countdown(g, String(m.c || '')); }
   },
   leave() { if (this.c) { this.send({ k: 'bye' }); const c = this.c; this.c = null; try { c.end(); } catch (e) { } } this.room = null; this.ok = false; this.peers = {}; }
 };
-function pick(g) { if (counting) return; if (Net.room && Net.ok) { Net.send({ k: 'go', g: g.id }); countdown(g); } else start(g); }
-function countdown(g) {
+function pick(g, cc) { if (counting) return; if (Net.room && Net.ok) { Net.send({ k: 'go', g: g.id, c: cc || '' }); countdown(g, cc); } else start(g, cc); }
+function countdown(g, cc) {
   counting = true; let n = 3; const el = $('count');
-  $('menu').classList.add('hide'); $('over').classList.add('hide'); el.classList.remove('hide'); el.textContent = n; beep(440, .1, 'triangle', .08);
-  const iv = setInterval(() => { n--; if (n > 0) { el.textContent = n; beep(440, .1, 'triangle', .08); } else { clearInterval(iv); el.classList.add('hide'); counting = false; start(g); } }, 700);
+  ['menu', 'over', 'map'].forEach(i => $(i).classList.add('hide')); el.classList.remove('hide'); el.textContent = n; beep(440, .1, 'triangle', .08);
+  const iv = setInterval(() => { n--; if (n > 0) { el.textContent = n; beep(440, .1, 'triangle', .08); } else { clearInterval(iv); el.classList.add('hide'); counting = false; start(g, cc); } }, 700);
 }
 function roomList(sameGame) {          // 나 + 친구들을 점수순으로
-  const me = { n: Net.nick(), g: G.game ? G.game.id : '', s: G.score, st: G.state, me: true };
+  const me = { n: Net.nick(), g: G.game ? G.game.id : '', s: G.score, st: G.game && G.game.netState ? G.game.netState() : G.state, me: true };
   let l = [me, ...Object.values(Net.peers)];
   if (sameGame) l = l.filter(p => p.me || (p.g === me.g && p.st !== 'menu'));
   return sameGame ? l.sort((a, b) => b.s - a.s) : l;
@@ -739,9 +947,9 @@ function renderRoom() {
   if (!on) return;
   $('roomLbl').textContent = '방 ' + Net.room + (Net.ok ? ' · ' + (Object.keys(Net.peers).length + 1) + '명' : ' · 연결 중');
   const mem = $('members'); mem.textContent = '';
-  roomList(false).forEach(p => { const gm = GAMES.find(x => x.id === p.g); mem.appendChild(chip(p, p.n + (p.me ? ' (나)' : '') + (p.st === 'play' && gm ? ' · ' + gm.name + ' ' + p.s : ''))); });
+  roomList(false).forEach(p => { const gm = [...GAMES, Trip].find(x => x.id === p.g); mem.appendChild(chip(p, p.n + (p.me ? ' (나)' : '') + (p.st === 'play' && gm ? ' · ' + gm.name + ' ' + p.s : ''))); });
   const hud = $('mpHud'); hud.textContent = '';
-  if (playing) roomList(true).forEach(p => hud.appendChild(chip(p, p.n + ' ' + p.s + (p.st === 'play' || p.me && playing ? '' : ' ✕'))));
+  if (playing) roomList(true).forEach(p => hud.appendChild(chip(p, p.n + ' ' + p.s + (p.st === 'clear' ? ' ✓' : p.st === 'play' || p.st === 'dying' && p.me ? '' : ' ✕'))));
   const rk = $('rank'); rk.textContent = '';
   if (G.state === 'over') roomList(true).forEach((p, i) => rk.appendChild(chip(p, (i + 1) + '위  ' + p.n + '  ' + p.s + (p.st === 'play' || p.st === 'dying' ? '  (플레이 중)' : ''))));
 }
@@ -762,7 +970,7 @@ if (/^\d{4}$/.test(QS.get('room') || '')) Net.join(QS.get('room'));
 renderRoom();
 
 pal(); buildMenu(); requestAnimationFrame(frame);
-window.__otw = { G, GAMES, start, press, release, Net };   // 자동 테스트용
+window.__otw = { G, GAMES, start, press, release, Net, Trip, COUNTRIES };   // 자동 테스트용
 </script>
 </body>
 </html>
