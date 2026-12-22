@@ -832,14 +832,14 @@ function sprite(key, x, y, k) {
   ctx.restore();
 }
 const Trip = Object.assign(Object.create(Leap), {
-  id: 'trip', name: '세계 여행', per: 9999, start: 0, flat: true, hint: '꾹 눌러 다음 랜드마크로 점프!', country: COUNTRIES[0],
+  id: 'trip', name: '세계 여행', per: 9999, start: 0, flat: true, hint: '꾹 눌러 점프 · 오래 서 있으면 발판이 무너져요', country: COUNTRIES[0],
   init() {
     const c = this.country; this.rng = mulberry(c.cc.charCodeAt(0) * 131 + c.cc.charCodeAt(1));
-    this.n = 0; this.pl = []; this.cx = this.cy = 0; this.streak = 0; this.down = 0; this.done = false; this.pts = 0; this.lastT = 0;
+    this.n = 0; this.pl = []; this.cx = this.cy = 0; this.streak = 0; this.down = 0; this.done = false; this.pts = 0; this.lastT = 0; this.stand = 0; this.warn = false;
     this.add(0, 0, 50, { n: c.en + ' START', t: 'A' });
     while (this.n <= c.list.length) {
-      const l = this.pl[this.pl.length - 1], R = this.rng, d = Math.min(1, this.n / 60), a = lerp(40, 28, d) + R() * 10;
-      const dist = Math.min(l.a + a + 16 + R() * 130, 210), dir = R() < .5;
+      const l = this.pl[this.pl.length - 1], R = this.rng, d = Math.min(1, this.n / 30), T = this.tier(), a = lerp(35 - 4 * T, 21 - 4 * T, d) + R() * 6;   // 뒤로 갈수록, 어려운 나라일수록 발판이 작아진다
+      const dist = Math.min(l.a + a + 16 + R() * (130 + 40 * d), 250), dir = R() < .5;
       this.add(l.u + (dir ? dist : 0), l.v + (dir ? 0 : dist), a, c.list[this.n - 1]);
     }
     this.all = this.pl; this.all.forEach(q => q.pop = 0); this.pl = [this.all[0]]; this.cur = this.pl[0]; this.extra = []; this.gen();
@@ -849,6 +849,13 @@ const Trip = Object.assign(Object.create(Leap), {
   add(u, v, a, lm) { const ty = TYPES[lm.t]; if (SPR[lm.n]) a += 6; this.pl.push({ u, v, a, i: this.n++, hh: ty[3], round: 'MNW'.includes(lm.t), pop: 1, ct: ty[0], cl: ty[1], cr: ty[2], ac: css(P.ac), lm }); },
   gen() { const nx = this.all[this.next().i + 1]; if (nx) { nx.pop = 1; this.pl.push(nx); } },
   at(i) { return this.all[clamp(i | 0, 0, this.all.length - 1)]; },
+  tier() { return COUNTRIES.indexOf(this.country) / (COUNTRIES.length - 1); },       // 나라 난이도 0(쉬움)~1(어려움)
+  prog() { return clamp(this.cur.i / this.total(), 0, 1); },
+  limit() { return this.cur.i === 0 ? 8 : lerp(5, 3, this.prog()) - this.tier(); },   // 한 발판에 머물 수 있는 시간(초). 넘기면 발판이 무너진다
+  drop() {             // 추락 처리: 친구가 살아 있으면 3초 뒤 부활 대기, 아니면 끝
+    const h = this.h; h.dead = true; h.c = 0; this.wiped = false; Net.act({ a: 'f' });
+    if (this.allies()) { this.down = 3; G.held = false; G.shake = 8; beep(200, .3, 'sawtooth', .08, 60); } else { this.wiped = Net.room && Object.values(Net.peers).some(p => p.g === 'trip'); die(); }
+  },
   maxI() { return this.all.length - 1; },
   same(f) { return f.c === this.country.cc; },
   total() { return this.country.list.length; },
@@ -863,10 +870,14 @@ const Trip = Object.assign(Object.create(Leap), {
     if (this.down > 0) {                    // 쓰러진 상태: 친구가 살아 있으면 3초 뒤 그 자리에서 부활, 모두 쓰러지면 처음부터
       if (!this.allies()) { this.down = 0; this.wiped = true; die(); }
       else if ((this.down -= dt) <= 0) {
-        this.down = 0; Object.assign(h, { u: this.cur.u, v: this.cur.v, y: 0, c: 0, air: false, dead: false, fall: 0, rot: 0 });
+        this.down = 0; this.stand = 0; this.warn = false; this.cur.gone = false; Object.assign(h, { u: this.cur.u, v: this.cur.v, y: 0, c: 0, air: false, dead: false, fall: 0, rot: 0 });
         Net.act({ a: 'r', i: this.cur.i }); const [x, y] = this.pr(h.u, h.v); burst(x, y - 10, css(P.ac), 16, 180); G.floats.push({ x, y: y - 50, txt: '부활!', life: 1.2 }); beep(523, .12, 'triangle', .1, 1046);
       }
-    } else if (!h.dead && !h.air) { if (G.held) h.c = Math.min(1, h.c + dt / 1.1); }
+    } else if (!h.dead && !h.air) {
+      if (G.held) h.c = Math.min(1, h.c + dt / lerp(1.1, .8, this.prog()));          // 뒤로 갈수록 힘이 빨리 차서 타이밍이 어려워진다
+      if (!this.done && G.state === 'play') { this.stand += dt; const left = this.limit() - this.stand; this.warn = left < 1.3;
+        if (left <= 0) { const [x, y] = this.pr(h.u, h.v); burst(x, y + 10, this.cur.cl, 16, 200); G.floats.push({ x, y: y - 50, txt: '발판 붕괴!', life: 1 }); this.cur.gone = true; this.drop(); } }
+    }
     else if (!h.dead) {
       h.t = Math.min(1, h.t + dt / h.dur); h.u = lerp(h.from.u, h.to.u, h.t); h.v = lerp(h.from.v, h.to.v, h.t);
       h.y = h.hgt * 4 * h.t * (1 - h.t); h.rot = h.t * 6.283 * h.sgn;
@@ -876,7 +887,7 @@ const Trip = Object.assign(Object.create(Leap), {
           const perfect = Math.hypot(h.u - n.u, h.v - n.v) < n.a * .3;
           // 점수 = 정확도(가운데일수록 최대 100) + 속도(이전 착지 후 1.5초 이내 최대 50, 6초면 0)
           const acc = Math.round(100 * clamp(1 - Math.hypot(h.u - n.u, h.v - n.v) / n.a, 0, 1)), spd = Math.round(50 * clamp((6 - (G.playT - this.lastT)) / 4.5, 0, 1)), gain = acc + spd;
-          this.pts += gain; this.lastT = G.playT;
+          this.pts += gain; this.lastT = G.playT; this.stand = 0; this.warn = false;
           this.cur = n; G.score = n.i; burst(x, y, CREAM, 7, 90); beep(perfect ? 988 : 660, .12, 'triangle', .1, perfect ? 1480 : 880);
           G.floats.push({ x, y: y - 50, txt: (perfect ? 'PERFECT +' : '+') + gain, life: 1 });
           if (n.i >= this.total()) {
@@ -884,7 +895,7 @@ const Trip = Object.assign(Object.create(Leap), {
             burst(x, y - 20, css(P.ac), 30, 300); burst(x, y - 20, CREAM, 20, 220); [523, 659, 784, 1046].forEach((f, k) => setTimeout(() => beep(f, .25, 'triangle', .1), k * 130));
           } else { this.gen(); this.pl = this.pl.filter(q => q.i >= n.i - 3); }
         } else if (this.on(this.cur, h.u, h.v)) { beep(160, .08, 'sine', .08); }
-        else { h.dead = true; this.wiped = false; Net.act({ a: 'f' }); if (this.allies()) { this.down = 3; G.held = false; G.shake = 8; beep(200, .3, 'sawtooth', .08, 60); } else { this.wiped = Net.room && Object.values(Net.peers).some(p => p.g === 'trip'); die(); } }
+        else this.drop();
       }
     }
     this.peersUpdate(dt);
@@ -894,7 +905,7 @@ const Trip = Object.assign(Object.create(Leap), {
     if (this.down > 0 || this.done) return; Leap.up.call(this);
   },
   plat(p, off) {
-    const a = p.a, t = p.lm.t, lift = p.pop * p.pop * 90, P2 = (du, dv, h) => this.pr(p.u + du, p.v + dv, h + lift), hh = p.hh - off;
+    const a = p.a, t = p.lm.t, lift = p.pop * p.pop * 90 + (p === this.cur && this.warn && !this.h.dead ? rand(-2.5, 2.5) : 0) - (p.gone && this.h.dead ? Math.min(400, 900 * this.h.fall * this.h.fall) : 0), P2 = (du, dv, h) => this.pr(p.u + du, p.v + dv, h + lift), hh = p.hh - off;
     ctx.globalAlpha = 1 - p.pop;
     ctx.fillStyle = 'rgba(20,10,40,.13)'; ctx.beginPath();
     const [gx, gy] = this.pr(p.u, p.v, -p.hh);
@@ -929,7 +940,7 @@ const Trip = Object.assign(Object.create(Leap), {
     for (const [lines, x, by] of this.labels) lines.forEach((t, k) => { ctx.strokeText(t, x, by + 15 + k * 13); ctx.fillText(t, x, by + 15 + k * 13); });
     this.peersDraw();
   },
-  hud() { hudText(this.pts.toLocaleString() + '점', VW / 2, 134, 22); if (this.down > 0) { hudText('친구가 살아 있어요!', VW / 2, VH * .3, 22); hudText(Math.ceil(this.down) + '초 뒤 부활', VW / 2, VH * .3 + 40, 34); } }
+  hud() { hudText(this.pts.toLocaleString() + '점', VW / 2, 134, 22); if (this.warn && !this.h.dead && !this.h.air && G.state === 'play') { const l = Math.max(0, this.limit() - this.stand); ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(VW / 2 - 62, 148, 124, 10, 5); ctx.fill(); ctx.fillStyle = '#ff5d73'; rr(VW / 2 - 60, 150, 120 * l / 1.3, 6, 3); ctx.fill(); hudText('발판이 무너져요! 빨리 점프', VW / 2, 180, 15); } if (this.down > 0) { hudText('친구가 살아 있어요!', VW / 2, VH * .3, 22); hudText(Math.ceil(this.down) + '초 뒤 부활', VW / 2, VH * .3 + 40, 34); } }
 });
 
 /* ---- 세계 지도 화면 ---- */
@@ -949,21 +960,22 @@ async function loadWorld() {
   } catch (e) { worldReady = false; logEv('세계 지도(lib/world.json) 불러오기 실패: ' + e.message); }
   renderMap();
 }
+const GOLD = 4000;          // 고득점 완주 기준 점수 (만점 5,000)
 function tripRec(cc) { const r = TRIP[cc] || { best: 0, clear: false }; r.pts = r.pts || 0; return r; }
 function renderMap() {
-  const cleared = COUNTRIES.filter(c => tripRec(c.cc).clear).length;
-  $('mapProg').textContent = cleared + ' / ' + COUNTRIES.length + ' 개국 완료';
+  const cleared = COUNTRIES.filter(c => tripRec(c.cc).clear).length, gold = COUNTRIES.filter(c => tripRec(c.cc).gold).length;
+  $('mapProg').textContent = '완주 ' + cleared + ' · ★ ' + gold + ' / ' + COUNTRIES.length;
   $('mapTip').textContent = Net.room ? '방 ' + Net.room + ' · 나라를 고르면 방 전체가 함께 출발해요' : '나라를 골라 여행을 시작하세요 · 메뉴에서 방을 만들면 친구와 협동';
   $('land').querySelectorAll('path').forEach(p => { const c = COUNTRIES.find(k => k.id === p.getAttribute('data-id')); p.setAttribute('class', c ? (tripRec(c.cc).clear ? 'done' : 'open') : ''); });
   const pins = $('pins'), list = $('clist'); pins.textContent = ''; list.textContent = '';
   COUNTRIES.forEach(c => {
     const r = tripRec(c.cc), x = (c.lon + 180) * 2, y = (90 - c.lat) * 2, go = () => { audioInit(); pick(Trip, c.cc); };
     const g = svgEl('g', { class: 'pin' + (r.clear ? ' done' : '') }); g.appendChild(svgEl('circle', { cx: x, cy: y, r: 6.5 }));
-    const tx = svgEl('text', 'KR,FR'.includes(c.cc) ? { x: x - 9, y: y + 4, 'text-anchor': 'end' } : 'JP,IT'.includes(c.cc) ? { x: x + 9, y: y + 4, 'text-anchor': 'start' } : { x, y: y - 10, 'text-anchor': 'middle' }); tx.textContent = c.ko; g.appendChild(tx); g.addEventListener('click', go); pins.appendChild(g);
+    const tx = svgEl('text', 'KR,FR'.includes(c.cc) ? { x: x - 9, y: y + 4, 'text-anchor': 'end' } : 'JP,IT'.includes(c.cc) ? { x: x + 9, y: y + 4, 'text-anchor': 'start' } : { x, y: y - 10, 'text-anchor': 'middle' }); tx.textContent = (r.gold ? '★' : '') + c.ko; g.appendChild(tx); g.addEventListener('click', go); pins.appendChild(g);
     const b = document.createElement('button'); b.className = 'card';
     const d = document.createElement('div'), nm = document.createElement('b'), sm = document.createElement('small'), bd = document.createElement('i');
-    nm.textContent = c.ko + '  ' + c.en; sm.textContent = '랜드마크 ' + c.list.length + '곳 · ' + c.list[0].n + ' → ' + c.list[c.list.length - 1].n;
-    bd.textContent = (r.clear ? '✓ ' : r.best + '/' + c.list.length + ' · ') + r.pts.toLocaleString() + '점'; d.append(nm, sm); b.append(d, bd); b.addEventListener('click', go); list.appendChild(b);
+    nm.textContent = c.ko + '  ' + c.en; const lv = 1 + Math.round(COUNTRIES.indexOf(c) / (COUNTRIES.length - 1) * 4); sm.textContent = '난이도 ' + '●'.repeat(lv) + '○'.repeat(5 - lv) + ' · ' + c.list[0].n + ' → ' + c.list[c.list.length - 1].n;
+    bd.textContent = (r.gold ? '★ ' : r.clear ? '✓ ' : r.best + '/' + c.list.length + ' · ') + r.pts.toLocaleString() + '점'; d.append(nm, sm); b.append(d, bd); b.addEventListener('click', go); list.appendChild(b);
   });
 }
 function showMap() {
@@ -1009,11 +1021,11 @@ function start(g, cc, sd) {
 function toMenu() { $('map').classList.add('hide'); G.state = 'menu'; G.game = null; G.held = false; buildMenu(); $('menu').classList.remove('hide'); $('over').classList.add('hide'); $('back').classList.add('hide'); }
 function showOver() {
   if (G.game === Trip) {
-    const c = Trip.country, r = TRIP[c.cc] = tripRec(c.cc), n = c.list.length; r.best = Math.max(r.best, G.score); r.pts = Math.max(r.pts, Trip.pts); if (Trip.done) r.clear = true;
+    const c = Trip.country, r = TRIP[c.cc] = tripRec(c.cc), n = c.list.length; r.best = Math.max(r.best, G.score); r.pts = Math.max(r.pts, Trip.pts); if (Trip.done) { r.clear = true; if (Trip.pts >= GOLD) r.gold = true; }
     logEv('여행 종료: ' + c.ko + ' ' + G.score + '/' + n + ' · ' + Trip.pts + '점' + (Trip.done ? ' (완주)' : Trip.wiped ? ' (모두 쓰러짐)' : ''));
     try { localStorage.setItem('otw_trip', JSON.stringify(TRIP)); } catch (e) { }
     G.state = 'over'; $('gname').textContent = c.ko + ' 여행 · ' + G.score + '/' + n + '곳'; $('sc').textContent = Trip.pts.toLocaleString();
-    $('bst').textContent = Trip.done ? '★ 여행 완료! 지도에 표시됐어요' : (Trip.wiped ? '모두 쓰러졌어요 · 처음부터 다시! ' : '') + '최고 ' + r.pts.toLocaleString() + '점';
+    $('bst').textContent = Trip.done ? (Trip.pts >= GOLD ? '★ 고득점 완주! 지도에 별이 붙었어요' : '여행 완료! ★ 고득점은 ' + GOLD.toLocaleString() + '점부터') : (Trip.wiped ? '모두 쓰러졌어요 · 처음부터 다시! ' : '') + '최고 ' + r.pts.toLocaleString() + '점';
     $('home').textContent = '지도로'; $('over').classList.remove('hide'); $('back').classList.add('hide'); return;
   }
   $('home').textContent = '다른 게임';
