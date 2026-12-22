@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인쇄물 견적 요청 | 삼영</title>
+<meta name="description" content="학교·교육청·공공기관 인쇄물 견적 요청. 품목과 수량만 고르면 견적 요청서가 만들어집니다.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16191d;--sub:#5b6470;--line:#e3e6ea;--pt:#0b57d0;--pt2:#e8f0fe}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:680px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px;letter-spacing:-.02em}.lead{color:var(--sub);margin:0 0 22px}
+section{background:var(--card);border-radius:16px;padding:20px 18px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 4px}.h{color:var(--sub);font-size:14px;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:15px;font-weight:600;min-height:42px;padding:0 14px;border-radius:21px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--pt);border-color:var(--pt);color:#fff}
+.item{display:grid;grid-template-columns:1fr 96px;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
+.item b{grid-column:1/-1;font-size:15px}
+label{display:block;font-size:14px;font-weight:600;color:var(--sub);margin:14px 0 6px}
+input,select,textarea{font:inherit;width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pt)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.checks label{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;color:var(--ink);min-height:38px}
+.checks input{width:20px;min-height:20px;height:20px;accent-color:var(--pt)}
+.info{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--pt2);font-size:14px}
+pre{margin:0;padding:14px;border-radius:12px;background:#f1f3f5;font:14px/1.6 inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:grid;gap:8px;margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;border:0;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;background:var(--pt);color:#fff}
+.btn.sub{background:#fff;color:var(--pt);border:1.5px solid var(--pt)}
+.foot{color:var(--sub);font-size:13px;text-align:center;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16191d;color:#fff;padding:11px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:420px){.two,.checks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>인쇄물 견적 요청</h1>
+<p class="lead">품목과 수량만 고르면 견적 요청서가 만들어집니다. 디자인·제작·포장·납품까지 한 번에 진행합니다.</p>
+
+<section>
+<h2>1. 무엇이 필요하세요?</h2><p class="h">여러 개 고를 수 있습니다.</p>
+<div class="chips" id="chips"></div>
+<div id="items"></div>
+</section>
+
+<section>
+<h2>2. 납품 정보</h2>
+<label for="org">기관·학교 이름</label><input id="org" placeholder="예: ○○초등학교 교무실" autocomplete="organization">
+<div class="two">
+<div><label for="due">납품 희망일</label><input id="due" type="date"></div>
+<div><label for="place">납품 지역</label><input id="place" placeholder="예: 서울 종로구"></div>
+</div>
+<div class="info" id="dueInfo" hidden></div>
+<label for="design">디자인</label>
+<select id="design"><option>완성된 파일이 있습니다</option><option>기존 파일을 수정해야 합니다</option><option>새로 디자인이 필요합니다</option><option>아직 모르겠습니다</option></select>
+<label for="pay">결제 방법</label>
+<select id="pay"><option>카드 결제</option><option>계좌이체 (세금계산서)</option><option>미정</option></select>
+</section>
+
+<section>
+<h2>3. 필요한 서류</h2><p class="h">지출 품의에 필요한 서류를 함께 보내 드립니다.</p>
+<div class="checks" id="docs"></div>
+<label for="memo">추가로 전할 말</label><textarea id="memo" placeholder="예: 작년과 같은 사양으로, 학교 50곳에 나눠서 발송"></textarea>
+</section>
+
+<section>
+<h2>견적 요청서</h2><p class="h">아래 내용을 복사해서 문자나 메일로 보내 주세요.</p>
+<pre id="out"></pre>
+<div class="acts">
+<button class="btn" id="copy" type="button">요청서 복사하기</button>
+<a class="btn sub" id="sms" hidden>문자로 보내기</a>
+<a class="btn sub" id="mail" hidden>메일로 보내기</a>
+</div>
+</section>
+<p class="foot">입력한 내용은 이 화면에서만 쓰이고 어디에도 저장·전송되지 않습니다.</p>
+</main>
+<div class="toast" id="toast">복사했습니다</div>
+<script>
+// ── 삼영 정보. 비워 두면 해당 버튼이 보이지 않습니다. ──
+const CONTACT = { phone: '', email: '' };   // 예: phone '01012345678', email 'help@example.com'
+// 품목: [이름, 수량 단위, 사양 입력 안내]
+const ITEMS = [
+  ['명함', '세트', '이름·부서 수, 양면 여부'],
+  ['리플릿·전단', '부', '크기(A4 3단 등), 용지'],
+  ['책자·자료집', '부', '쪽수, 크기, 제본(무선·중철·스프링), 표지/내지 컬러'],
+  ['교육계획서·학사력', '부', '쪽수, 작년과 같은 사양인지'],
+  ['소식지', '부', '쪽수, 발행 주기'],
+  ['포스터', '장', '크기(A2·A3 등)'],
+  ['현수막', '개', '가로×세로, 설치 방식(끈·각목)'],
+  ['배너', '개', '거치대 포함 여부'],
+  ['쇼핑백', '개', '크기, 인쇄 도수'],
+  ['명찰·명패', '개', '케이스·목줄 여부'],
+  ['스티커', '매', '크기, 모양'],
+  ['봉투·종이홀더', '매', '종류(소·대봉투, 홀더)'],
+  ['수첩·다이어리', '부', '크기, 후가공(박 등)'],
+  ['기념품·뱃지', '개', '품목, 인쇄 방식'],
+  ['기타', '개', '필요한 물품을 적어 주세요'],
+];
+const DOCS = ['견적서', '비교 견적서', '사업자등록증 사본', '통장 사본', '납품 확인서', '세금계산서'];
+const $ = id => document.getElementById(id);
+const picked = new Map(); // 품목 이름 → {qty, spec}
+
+$('chips').innerHTML = ITEMS.map(([n]) => `<button type="button" aria-pressed="false" data-n="${n}">${n}</button>`).join('');
+$('docs').innerHTML = DOCS.map((d, i) => `<label><input type="checkbox" value="${d}"${i === 0 ? ' checked' : ''}>${d}</label>`).join('');
+
+function renderItems() {
+  $('items').innerHTML = [...picked.keys()].map(n => {
+    const [, unit, hint] = ITEMS.find(x => x[0] === n), v = picked.get(n);
+    return `<div class="item" data-n="${n}"><b>${n}</b><input data-k="spec" placeholder="${hint}" value="${esc(v.spec)}" aria-label="${n} 사양"><input data-k="qty" inputmode="numeric" placeholder="수량(${unit})" value="${esc(v.qty)}" aria-label="${n} 수량"></div>`;
+  }).join('');
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 오늘부터 납품일까지 영업일(주말 제외) 수
+function workdays(to) {
+  let n = 0; const d = new Date(); d.setHours(0, 0, 0, 0);
+  while (d < to) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n++; }
+  return n;
+}
+function build() {
+  const L = ['[인쇄물 견적 요청]'];
+  if ($('org').value.trim()) L.push('기관: ' + $('org').value.trim());
+  L.push('', '■ 품목');
+  if (!picked.size) L.push('- (품목을 골라 주세요)');
+  picked.forEach((v, n) => { const unit = ITEMS.find(x => x[0] === n)[1]; L.push(`- ${n}${v.qty ? ' ' + v.qty + unit : ''}${v.spec ? ' / ' + v.spec : ''}`); });
+  L.push('', '■ 납품');
+  const due = $('due').value ? new Date($('due').value + 'T00:00:00') : null, info = $('dueInfo');
+  if (due && !isNaN(due)) {
+    const wd = workdays(due);
+    L.push(`- 희망일: ${$('due').value} (주말 제외 ${wd}일 남음)`);
+    info.hidden = false;
+    info.textContent = wd <= 0 ? '납품 희망일이 오늘이거나 지났습니다. 날짜를 확인해 주세요.' : `오늘부터 주말을 빼고 ${wd}일 남았습니다. (공휴일은 계산에 넣지 않았습니다)${wd <= 3 ? ' 일정이 촉박하니 전화로 먼저 확인해 주세요.' : ''}`;
+  } else info.hidden = true;
+  if ($('place').value.trim()) L.push('- 지역: ' + $('place').value.trim());
+  L.push('- 디자인: ' + $('design').value, '- 결제: ' + $('pay').value);
+  const docs = [...document.querySelectorAll('#docs input:checked')].map(x => x.value);
+  if (docs.length) L.push('', '■ 필요 서류', '- ' + docs.join(', '));
+  if ($('memo').value.trim()) L.push('', '■ 요청 사항', $('memo').value.trim());
+  const text = L.join('\n');
+  $('out').textContent = text;
+  if (CONTACT.phone) { $('sms').hidden = false; $('sms').href = `sms:${CONTACT.phone}?&body=${encodeURIComponent(text)}`; }
+  if (CONTACT.email) { $('mail').hidden = false; $('mail').href = `mailto:${CONTACT.email}?subject=${encodeURIComponent('인쇄물 견적 요청')}&body=${encodeURIComponent(text)}`; }
+  return text;
+}
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const n = b.dataset.n, on = !picked.has(n);
+  on ? picked.set(n, { qty: '', spec: '' }) : picked.delete(n);
+  b.setAttribute('aria-pressed', on); renderItems(); build();
+});
+$('items').addEventListener('input', e => {
+  const row = e.target.closest('.item'); if (!row) return;
+  if (e.target.dataset.k === 'qty') e.target.value = e.target.value.replace(/[^\d]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  picked.get(row.dataset.n)[e.target.dataset.k] = e.target.value; build();
+});
+document.querySelector('main').addEventListener('input', e => { if (!e.target.closest('#items')) build(); });
+$('copy').onclick = async () => {
+  const t = $('toast');
+  try { await navigator.clipboard.writeText(build()); t.textContent = '복사했습니다'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); t.textContent = '글자를 선택했습니다. 길게 눌러 복사해 주세요'; }
+  t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800);
+};
+$('due').min = new Date().toISOString().slice(0, 10);
+build();
+</script>
+</body>
+</html>
